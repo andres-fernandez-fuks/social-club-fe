@@ -4,6 +4,7 @@ import { listAll } from "../api/listAll.ts"
 import type { Facility, FacilityStatus, FacilityType } from "../api/types.ts"
 import { facilityStatusOptions, facilityTypeOptions, optionLabel } from "../club/options.ts"
 import { CrudPage } from "../components/CrudPage.tsx"
+import { FacilityStatusChip } from "../components/FacilityStatusChip.tsx"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 type FacilityRow = Facility & { parent: string }
@@ -44,7 +45,7 @@ export function FacilitiesPage() {
         {
           key: "status",
           label: "Status",
-          render: (row) => optionLabel(facilityStatusOptions, row.status),
+          render: (row) => <FacilityStatusChip status={row.status} />,
         },
         { key: "capacity", label: "Capacity" },
         { key: "slot_minutes", label: "Slot (min)" },

@@ -1,8 +1,8 @@
-import Chip from "@mui/material/Chip"
 import type { MembershipCategory } from "../api/types.ts"
 import { membershipCategoryOptions, optionLabel } from "../club/options.ts"
+import { SoftChip, type SoftChipTone } from "./SoftChip.tsx"
 
-const categoryTone: Record<MembershipCategory, "primary" | "info" | "warning" | "success"> = {
+const categoryTone: Record<MembershipCategory, SoftChipTone> = {
   active: "primary",
   cadet: "info",
   lifetime: "warning",
@@ -16,17 +16,10 @@ export function MembershipCategoryChip({
   category: MembershipCategory
   label?: string
 }) {
-  const tone = categoryTone[category] ?? "primary"
-
   return (
-    <Chip
-      size="small"
+    <SoftChip
+      tone={categoryTone[category] ?? "primary"}
       label={label ?? optionLabel(membershipCategoryOptions, category)}
-      sx={{
-        color: `var(--mui-palette-${tone}-main)`,
-        bgcolor: `color-mix(in srgb, var(--mui-palette-${tone}-main) 18%, transparent)`,
-        fontWeight: 650,
-      }}
     />
   )
 }

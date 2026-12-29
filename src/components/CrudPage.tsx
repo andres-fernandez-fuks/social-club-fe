@@ -153,7 +153,7 @@ export function CrudPage<T extends { id: number }>({
               {columns.map((column) => (
                 <TableCell key={column.key}>{column.label}</TableCell>
               ))}
-              <TableCell align="right">Actions</TableCell>
+              <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -164,7 +164,7 @@ export function CrudPage<T extends { id: number }>({
                     {column.render ? column.render(row) : cellText(row, column.key)}
                   </TableCell>
                 ))}
-                <TableCell align="right">
+                <TableCell>
                   <IconButton aria-label={`Edit ${singular}`} onClick={() => openEdit(row)}>
                     <EditOutlinedIcon />
                   </IconButton>

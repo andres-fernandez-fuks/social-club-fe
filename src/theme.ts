@@ -29,6 +29,11 @@ export const theme = createTheme({
     fontFamily: 'system-ui, "Segoe UI", Roboto, sans-serif',
   },
   components: {
+    MuiTableCell: {
+      defaultProps: {
+        align: "center",
+      },
+    },
     MuiButton: {
       variants: [
         {
