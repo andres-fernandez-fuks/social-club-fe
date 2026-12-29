@@ -24,7 +24,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 export type CrudField = {
   name: string
   label: string
-  type?: "text" | "email" | "select"
+  type?: "text" | "email" | "select" | "date" | "number"
   required?: boolean
   options?: { value: string; label: string }[]
 }
@@ -37,6 +37,7 @@ export type CrudColumn<T> = {
 
 type CrudPageProps<T extends { id: number }> = {
   title: string
+  itemLabel?: string
   description: string
   rows: T[]
   columns: CrudColumn<T>[]
@@ -51,6 +52,7 @@ type CrudPageProps<T extends { id: number }> = {
 
 export function CrudPage<T extends { id: number }>({
   title,
+  itemLabel,
   description,
   rows,
   columns,
@@ -68,10 +70,8 @@ export function CrudPage<T extends { id: number }>({
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<T | null>(null)
 
-  const dialogTitle =
-    editing === "new"
-      ? `Add ${title.slice(0, -1).toLowerCase()}`
-      : `Edit ${title.slice(0, -1).toLowerCase()}`
+  const singular = itemLabel ?? title.slice(0, -1).toLowerCase()
+  const dialogTitle = editing === "new" ? `Add ${singular}` : `Edit ${singular}`
 
   const openCreate = () => {
     setEditing("new")
@@ -165,14 +165,11 @@ export function CrudPage<T extends { id: number }>({
                   </TableCell>
                 ))}
                 <TableCell align="right">
-                  <IconButton
-                    aria-label={`Edit ${title.slice(0, -1).toLowerCase()}`}
-                    onClick={() => openEdit(row)}
-                  >
+                  <IconButton aria-label={`Edit ${singular}`} onClick={() => openEdit(row)}>
                     <EditOutlinedIcon />
                   </IconButton>
                   <IconButton
-                    aria-label={`Delete ${title.slice(0, -1).toLowerCase()}`}
+                    aria-label={`Delete ${singular}`}
                     onClick={() => setPendingDelete(row)}
                   >
                     <DeleteOutlinedIcon />
@@ -203,15 +200,29 @@ export function CrudPage<T extends { id: number }>({
               <TextField
                 key={field.name}
                 label={field.label}
-                type={field.type === "email" ? "email" : "text"}
+                type={
+                  field.type === "email" || field.type === "date" || field.type === "number"
+                    ? field.type
+                    : "text"
+                }
                 select={field.type === "select"}
                 required={field.required}
                 value={values[field.name] ?? ""}
                 onChange={(event) =>
                   setValues((current) => ({ ...current, [field.name]: event.target.value }))
                 }
+                slotProps={
+                  field.type === "date"
+                    ? { inputLabel: { shrink: true } }
+                    : field.type === "number"
+                      ? { htmlInput: { min: 1 } }
+                      : undefined
+                }
                 fullWidth
               >
+                {field.type === "select" && !field.required ? (
+                  <MenuItem value="">None</MenuItem>
+                ) : null}
                 {field.options?.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}

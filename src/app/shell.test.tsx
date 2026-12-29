@@ -77,3 +77,10 @@ test("books page renders the catalog table", async () => {
   expect(screen.getAllByRole("link", { name: "Books" }).length).toBeGreaterThan(0)
   expect(document.title).toBe("Books · Admin")
 })
+
+test("persons page renders the club table", async () => {
+  renderAt("/admin/persons")
+  expect(await screen.findByRole("heading", { name: "Persons" })).toBeInTheDocument()
+  expect(screen.getAllByRole("link", { name: "Persons" }).length).toBeGreaterThan(0)
+  expect(document.title).toBe("Persons · Admin")
+})

@@ -2,7 +2,6 @@ import { useCallback } from "react"
 import { booksService } from "../api/books.ts"
 import { listAll } from "../api/listAll.ts"
 import { CrudPage } from "../components/CrudPage.tsx"
-import { rememberAuthor } from "../library/authors.ts"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 export function BooksPage() {
@@ -43,7 +42,6 @@ export function BooksPage() {
         } else {
           await booksService.create(payload)
         }
-        rememberAuthor(payload.author)
         reload()
       }}
       onDelete={async (row) => {

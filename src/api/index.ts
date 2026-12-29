@@ -1,17 +1,34 @@
 export { apiClient, ApiClient, parsePagination, readApiBaseUrl } from "./client.ts"
 export { ApiError } from "./errors.ts"
 export { booksService, createBooksService } from "./books.ts"
+export { createFacilitiesService, facilitiesService } from "./facilities.ts"
 export { createHealthService, healthService } from "./health.ts"
+export { createMembershipsService, membershipsService } from "./memberships.ts"
+export { createPersonsService, personsService } from "./persons.ts"
 export { createResourceService } from "./resource.ts"
 export type { ResourceService } from "./resource.ts"
 export type {
   Book,
   BookPatch,
   BookWrite,
+  DocumentType,
+  Facility,
+  FacilityPatch,
+  FacilityStatus,
+  FacilityType,
+  FacilityWrite,
   Healthz,
+  Membership,
+  MembershipCategory,
+  MembershipPatch,
+  MembershipStatus,
+  MembershipWrite,
   PageParams,
   PagedResult,
   Pagination,
+  Person,
+  PersonPatch,
+  PersonWrite,
   ProblemDetail,
   ProblemFieldError,
   Readyz,

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react"
-import { AuthorsPage } from "../pages/AuthorsPage.tsx"
 import { BooksPage } from "../pages/BooksPage.tsx"
 import { DashboardPage } from "../pages/DashboardPage.tsx"
+import { FacilitiesPage } from "../pages/FacilitiesPage.tsx"
 import { LoansPage } from "../pages/LoansPage.tsx"
-import { MembersPage } from "../pages/MembersPage.tsx"
+import { MembershipsPage } from "../pages/MembershipsPage.tsx"
+import { PersonsPage } from "../pages/PersonsPage.tsx"
 
 export const appName = "Admin"
 export const adminBase = "/admin"
@@ -22,19 +23,24 @@ export const routes: AppRoute[] = [
     element: <DashboardPage />,
   },
   {
-    label: "Authors",
-    path: "/admin/authors",
-    element: <AuthorsPage />,
+    label: "Persons",
+    path: "/admin/persons",
+    element: <PersonsPage />,
+  },
+  {
+    label: "Memberships",
+    path: "/admin/memberships",
+    element: <MembershipsPage />,
+  },
+  {
+    label: "Facilities",
+    path: "/admin/facilities",
+    element: <FacilitiesPage />,
   },
   {
     label: "Books",
     path: "/admin/books",
     element: <BooksPage />,
-  },
-  {
-    label: "Members",
-    path: "/admin/members",
-    element: <MembersPage />,
   },
   {
     label: "Loans",

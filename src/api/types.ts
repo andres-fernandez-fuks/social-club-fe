@@ -78,3 +78,85 @@ export type BookPatch = {
   author?: string
   isbn?: string | null
 }
+
+export type DocumentType = "dni" | "passport" | "other"
+
+export type Person = {
+  id: number
+  uuid: string
+  first_name: string
+  last_name: string
+  document_type: DocumentType
+  document_number: string
+  date_of_birth: string
+  email: string | null
+  phone: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type PersonWrite = {
+  first_name: string
+  last_name: string
+  document_type: DocumentType
+  document_number: string
+  date_of_birth: string
+  email?: string | null
+  phone?: string | null
+}
+
+export type PersonPatch = Partial<PersonWrite>
+
+export type MembershipCategory = "activo" | "cadete" | "vitalicio" | "adherente"
+export type MembershipStatus = "pending" | "active" | "suspended" | "cancelled"
+
+export type Membership = {
+  id: number
+  uuid: string
+  person_id: number
+  category: MembershipCategory
+  membership_number: string
+  status: MembershipStatus
+  started_on: string
+  ended_on: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type MembershipWrite = {
+  person_id: number
+  category: MembershipCategory
+  membership_number: string
+  status?: MembershipStatus
+  started_on: string
+  ended_on?: string | null
+}
+
+export type MembershipPatch = Partial<MembershipWrite>
+
+export type FacilityType = "tennis" | "padel" | "football" | "basketball" | "pool" | "social"
+export type FacilityStatus = "available" | "maintenance" | "closed"
+
+export type Facility = {
+  id: number
+  uuid: string
+  name: string
+  facility_type: FacilityType
+  status: FacilityStatus
+  capacity: number
+  slot_minutes: number
+  parent_id: number | null
+  created_at: string
+  updated_at: string
+}
+
+export type FacilityWrite = {
+  name: string
+  facility_type: FacilityType
+  status?: FacilityStatus
+  capacity: number
+  slot_minutes: number
+  parent_id?: number | null
+}
+
+export type FacilityPatch = Partial<FacilityWrite>
