@@ -61,7 +61,7 @@ test("shell routes the dashboard and unknown paths", async () => {
 
 test("current route matches a nested dashboard path", () => {
   expect(findCurrentRoute("/admin/dashboard/15")?.path).toBe("/admin/dashboard")
-  expect(findCurrentRoute("/admin/books")?.path).toBe("/admin/books")
+  expect(findCurrentRoute("/admin/persons")?.path).toBe("/admin/persons")
   expect(findCurrentRoute("/admin/other")).toBeUndefined()
 })
 
@@ -69,13 +69,6 @@ test("nested dashboard path renders the dashboard", async () => {
   renderAt("/admin/dashboard/15")
   expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument()
   expect(document.title).toBe("Dashboard · Admin")
-})
-
-test("books page renders the catalog table", async () => {
-  renderAt("/admin/books")
-  expect(await screen.findByRole("heading", { name: "Books" })).toBeInTheDocument()
-  expect(screen.getAllByRole("link", { name: "Books" }).length).toBeGreaterThan(0)
-  expect(document.title).toBe("Books · Admin")
 })
 
 test("persons page renders the club table", async () => {

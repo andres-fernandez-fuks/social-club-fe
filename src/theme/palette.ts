@@ -45,10 +45,10 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
     action: { hover: "#eef1f6" },
     link: "#3f51b5",
     chart: {
-      1: "#5c6bc0",
-      2: "#42a5f5",
-      3: "#26a69a",
-      4: "#90caf9",
+      1: "#2563eb",
+      2: "#dc2626",
+      3: "#16a34a",
+      4: "#ca8a04",
     },
     sidebar: {
       background: "#ffffff",
@@ -73,10 +73,10 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
     action: { hover: "#32344a" },
     link: "#64b5f6",
     chart: {
-      1: "#42a5f5",
-      2: "#ea6ad6",
-      3: "#00f2c3",
-      4: "#ff8d72",
+      1: "#3b82f6",
+      2: "#ef4444",
+      3: "#22c55e",
+      4: "#eab308",
     },
     sidebar: {
       background: "#1565c0",

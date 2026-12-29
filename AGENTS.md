@@ -46,8 +46,6 @@ The admin UI talks to these backend resources:
 - Persons → `/api/v1/persons`
 - Memberships → `/api/v1/memberships`
 - Facilities → `/api/v1/facilities`
-- Books, and loans still use `/api/v1/books` plus `/api/v1/users`
-- Loans stay in browser storage; the API has no loans resource yet
 
 List endpoints return a JSON array. Pagination metadata is in the `X-Pagination` header. Errors use RFC 9457 Problem Details (`application/problem+json`). Match those contracts when adding or changing API calls.
 
@@ -56,7 +54,6 @@ List endpoints return a JSON array. Pagination metadata is in the `X-Pagination`
 - Keep this repo a Vite + React + TypeScript admin UI. Follow existing patterns in `src/api`, `src/app/routes.tsx`, and `src/theme`.
 - `legacy/` is the previous Create React App. It is reference only and is not part of this app.
 - Do not invent backend fields, endpoints, or persistence. If the UI needs data the API does not provide, check the backend repo first.
-- `books` and the library loan screens are template placeholders. Do not treat them as the club product.
 - Admin CRUD for persons, memberships, and facilities lives in `src/pages`. Keep enum values aligned with the backend models.
 - Reservation conflicts, membership history, and similar integrity rules belong in the backend, not only in UI checks.
 - Single club vs multi-tenant SaaS is undecided in the backend. Ask before designing tenancy, auth, or the top-level data model around either choice.

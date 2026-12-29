@@ -107,7 +107,7 @@ export type PersonWrite = {
 
 export type PersonPatch = Partial<PersonWrite>
 
-export type MembershipCategory = "activo" | "cadete" | "vitalicio" | "adherente"
+export type MembershipCategory = "active" | "cadet" | "lifetime" | "adherent"
 export type MembershipStatus = "pending" | "active" | "suspended" | "cancelled"
 
 export type Membership = {
@@ -115,6 +115,7 @@ export type Membership = {
   uuid: string
   person_id: number
   category: MembershipCategory
+  category_name: string
   membership_number: string
   status: MembershipStatus
   started_on: string

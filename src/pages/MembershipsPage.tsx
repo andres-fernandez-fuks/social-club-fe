@@ -10,6 +10,7 @@ import {
   personName,
 } from "../club/options.ts"
 import { CrudPage } from "../components/CrudPage.tsx"
+import { MembershipCategoryChip } from "../components/MembershipCategoryChip.tsx"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 type MembershipRow = Membership & { person: string }
@@ -60,7 +61,9 @@ export function MembershipsPage() {
         {
           key: "category",
           label: "Category",
-          render: (row) => optionLabel(membershipCategoryOptions, row.category),
+          render: (row) => (
+            <MembershipCategoryChip category={row.category} label={row.category_name} />
+          ),
         },
         {
           key: "status",
@@ -102,7 +105,7 @@ export function MembershipsPage() {
       toForm={(row) => ({
         person_id: row ? String(row.person_id) : data.persons[0] ? String(data.persons[0].id) : "",
         membership_number: row?.membership_number ?? "",
-        category: row?.category ?? "activo",
+        category: row?.category ?? "active",
         status: row?.status ?? "pending",
         started_on: row?.started_on ?? "",
         ended_on: row?.ended_on ?? "",

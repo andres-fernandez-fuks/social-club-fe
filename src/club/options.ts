@@ -13,10 +13,10 @@ export const documentTypeOptions: { value: DocumentType; label: string }[] = [
 ]
 
 export const membershipCategoryOptions: { value: MembershipCategory; label: string }[] = [
-  { value: "activo", label: "Activo" },
-  { value: "cadete", label: "Cadete" },
-  { value: "vitalicio", label: "Vitalicio" },
-  { value: "adherente", label: "Adherente" },
+  { value: "active", label: "Active" },
+  { value: "cadet", label: "Cadet" },
+  { value: "lifetime", label: "Lifetime" },
+  { value: "adherent", label: "Adherent" },
 ]
 
 export const membershipStatusOptions: { value: MembershipStatus; label: string }[] = [

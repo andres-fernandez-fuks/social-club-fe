@@ -33,6 +33,7 @@ export function DashboardPage() {
   const theme = useTheme()
   const chart = theme.vars?.palette.chart ?? theme.palette.chart
   const chartColors = [chart[1], chart[2], chart[3], chart[4]]
+  const statusColors = [chart[1], chart[3], chart[4], chart[2]]
   const [data, setData] = useState<DashboardData>(emptyDashboard)
   const [error, setError] = useState<string | null>(null)
 
@@ -124,7 +125,7 @@ export function DashboardPage() {
           ) : (
             <PieChart
               height={220}
-              colors={chartColors}
+              colors={statusColors}
               series={[
                 {
                   data: membershipsByStatus.labels.map((label, index) => ({
