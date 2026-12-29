@@ -1,0 +1,34 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ staging, main ]
+  pull_request:
+    branches: [ staging, main ]
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/staging'
+    steps:
+      - uses: actions/checkout@v2
+      # - name: Preparo la Dockerfile para que funcione con la accion
+      #   run: mv Dockerfile.prod Dockerfile 
+      # - name: Piso el .env
+      #   run: mv .env.staging .env      
+        
+  deploy-production:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v2
+      - name: Preparo la Dockerfile para que funcione con la accion
+        run: mv Dockerfile.prod Dockerfile 
+      - uses: akhileshns/heroku-deploy@v3.12.12 # Deploy a heroku action
+        with:
+          heroku_api_key: ${{secrets.HEROKU_API_KEY}}
+          heroku_app_name: ${{secrets.HEROKU_APP_PROD}} 
+          heroku_email: ${{secrets.HEROKU_MAIL}}
+          usedocker: true
+          stack: "container"
+        

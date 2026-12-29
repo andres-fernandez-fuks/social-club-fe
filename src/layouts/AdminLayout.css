@@ -1,0 +1,108 @@
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--mui-palette-background-default);
+  color: var(--mui-palette-text-primary);
+}
+
+.sidebar {
+  width: 240px;
+  flex: none;
+  background: var(--mui-palette-sidebar-background);
+  border-right: 1px solid var(--mui-palette-divider);
+  padding: 24px 16px;
+  color: var(--mui-palette-sidebar-text);
+}
+
+.brand {
+  margin: 0 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--mui-palette-sidebar-brand);
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-link {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--mui-palette-sidebar-text);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--mui-palette-sidebar-hover);
+  color: var(--mui-palette-sidebar-activeText);
+}
+
+.nav-link.active {
+  background: var(--mui-palette-sidebar-activeBackground);
+  color: var(--mui-palette-sidebar-activeText);
+  font-weight: 650;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--mui-palette-sidebar-activeText);
+  outline-offset: 2px;
+}
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+}
+
+[data-mui-color-scheme="light"] .topbar {
+  background: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+  border-bottom: 0;
+}
+
+[data-mui-color-scheme="dark"] .sidebar {
+  border-right: 0;
+}
+
+[data-mui-color-scheme="dark"] .brand {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mui-palette-sidebar-brandBackground);
+}
+
+[data-mui-color-scheme="dark"] .topbar {
+  background: var(--mui-palette-background-default);
+  color: var(--mui-palette-text-primary);
+  border-bottom-color: transparent;
+}
+
+.topbar-title {
+  margin: 0;
+  font-weight: 650;
+}
+
+.content {
+  padding: 24px;
+}
+
+.content-inner {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}

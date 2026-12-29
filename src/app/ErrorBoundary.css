@@ -1,0 +1,28 @@
+.error-fallback {
+  max-width: 640px;
+  padding: 48px 24px;
+}
+
+.error-fallback h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.error-fallback p {
+  margin: 8px 0 0;
+  color: var(--mui-palette-text-secondary);
+}
+
+.error-fallback button {
+  margin-top: 16px;
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+  color: var(--mui-palette-text-primary);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.error-fallback button:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: 2px;
+}
