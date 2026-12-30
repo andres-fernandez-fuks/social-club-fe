@@ -1,15 +1,18 @@
-import { useCallback, type ReactElement, type ReactNode } from "react"
+import { useCallback, useState, type ReactElement, type ReactNode } from "react"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
 import Paper from "@mui/material/Paper"
 import Stack from "@mui/material/Stack"
+import Tab from "@mui/material/Tab"
 import Table from "@mui/material/Table"
 import TableBody from "@mui/material/TableBody"
 import TableCell from "@mui/material/TableCell"
 import TableContainer from "@mui/material/TableContainer"
 import TableHead from "@mui/material/TableHead"
 import TableRow from "@mui/material/TableRow"
+import Tabs from "@mui/material/Tabs"
+import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined"
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined"
@@ -23,11 +26,13 @@ import type { Facility } from "../api/types.ts"
 import { facilityTypePhotos } from "../club/facilityPhotos.ts"
 import { facilityTypeOptions, optionLabel } from "../club/options.ts"
 import {
-  buildFacilityDaySlots,
-  clubDayBounds,
+  buildFacilityWeekSlots,
   clubToday,
+  clubWeekBounds,
   formatClubDate,
+  formatClubDayHeader,
   formatClubTime,
+  type FacilityDaySchedule,
   type FacilitySlot,
   type SlotStatus,
 } from "../club/schedule.ts"
@@ -42,9 +47,11 @@ const slotTone: Record<SlotStatus, SoftChipTone> = {
   unavailable: "warning",
 }
 
+type ScheduleView = "today" | "week"
+
 type FacilityDetail = {
   facility: Facility
-  slots: FacilitySlot[]
+  days: FacilityDaySchedule[]
 }
 
 const emptyDetail: FacilityDetail | null = null
@@ -53,6 +60,7 @@ export function FacilityDetailPage() {
   const { facilityId } = useParams()
   const id = Number(facilityId)
   const date = clubToday()
+  const [view, setView] = useState<ScheduleView>("today")
 
   const loadDetail = useCallback(
     async (signal: AbortSignal) => {
@@ -64,7 +72,7 @@ export function FacilityDetailPage() {
         facilitiesService.getById(id, signal),
         listAll(facilitiesService.list, signal),
       ])
-      const bounds = clubDayBounds(date)
+      const bounds = clubWeekBounds(date)
       const relatedIds = [
         facility.id,
         facility.parent_id,
@@ -94,11 +102,11 @@ export function FacilityDetailPage() {
 
       return {
         facility,
-        slots: buildFacilityDaySlots({
+        days: buildFacilityWeekSlots({
           facility,
           facilities,
           bookings,
-          date,
+          start: date,
         }),
       }
     },
@@ -132,30 +140,24 @@ export function FacilityDetailPage() {
         <>
           <FacilitySummary facility={data.facility} />
 
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Time</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Detail</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.slots.map((slot) => (
-                  <TableRow key={slot.startAt.toISOString()}>
-                    <TableCell>
-                      {formatClubTime(slot.startAt)}–{formatClubTime(slot.endAt)}
-                    </TableCell>
-                    <TableCell>
-                      <SoftChip label={slot.label} tone={slotTone[slot.status]} />
-                    </TableCell>
-                    <TableCell>{slot.detail}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <Stack spacing={1.5}>
+            <Typography variant="h5" component="h2">
+              Schedule
+            </Typography>
+            <Tabs
+              value={view}
+              onChange={(_event, nextView: ScheduleView) => setView(nextView)}
+              aria-label="Schedule view"
+            >
+              <Tab value="today" label="Today" />
+              <Tab value="week" label="This week" />
+            </Tabs>
+            {view === "today" ? (
+              <DaySchedule slots={data.days[0]?.slots ?? []} />
+            ) : (
+              <WeekSchedule days={data.days} today={date} />
+            )}
+          </Stack>
         </>
       ) : null}
     </Stack>
@@ -239,6 +241,96 @@ function FacilitySummary({ facility }: { facility: Facility }) {
         </Stack>
       </Paper>
     </Box>
+  )
+}
+
+function DaySchedule({ slots }: { slots: FacilitySlot[] }) {
+  return (
+    <TableContainer component={Paper}>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Time</TableCell>
+            <TableCell>Status</TableCell>
+            <TableCell>Detail</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {slots.map((slot) => (
+            <TableRow key={slot.startAt.toISOString()}>
+              <TableCell>
+                {formatClubTime(slot.startAt)}–{formatClubTime(slot.endAt)}
+              </TableCell>
+              <TableCell>
+                <SoftChip label={slot.label} tone={slotTone[slot.status]} />
+              </TableCell>
+              <TableCell>{slot.detail}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}
+
+function WeekSchedule({ days, today }: { days: FacilityDaySchedule[]; today: string }) {
+  const timeSlots = days[0]?.slots ?? []
+
+  return (
+    <TableContainer component={Paper}>
+      <Table sx={{ minWidth: 1180 }}>
+        <TableHead>
+          <TableRow>
+            <TableCell sx={{ minWidth: 132, py: 1.75 }}>Time</TableCell>
+            {days.map((day) => (
+              <TableCell
+                key={day.date}
+                sx={{
+                  minWidth: 148,
+                  py: 1.75,
+                  ...(day.date === today ? { fontWeight: 700 } : {}),
+                }}
+              >
+                {formatClubDayHeader(day.date)}
+              </TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {timeSlots.map((slot, slotIndex) => (
+            <TableRow key={slot.startAt.toISOString()}>
+              <TableCell sx={{ minWidth: 132, py: 1.75 }}>
+                {formatClubTime(slot.startAt)}–{formatClubTime(slot.endAt)}
+              </TableCell>
+              {days.map((day) => {
+                const daySlot = day.slots[slotIndex]
+                return (
+                  <TableCell key={day.date} sx={{ minWidth: 148, py: 1.75 }}>
+                    {daySlot ? <WeekSlotChip slot={daySlot} /> : "—"}
+                  </TableCell>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}
+
+function WeekSlotChip({ slot }: { slot: FacilitySlot }) {
+  const chip = <SoftChip label={slot.label} tone={slotTone[slot.status]} />
+
+  if (slot.status !== "booked") {
+    return chip
+  }
+
+  return (
+    <Tooltip title={slot.detail}>
+      <Box component="span" sx={{ display: "inline-flex" }}>
+        {chip}
+      </Box>
+    </Tooltip>
   )
 }
 

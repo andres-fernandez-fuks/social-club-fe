@@ -35,6 +35,15 @@ export function formatClubDate(date: string) {
   }).format(clubLocalDate(date, "12:00"))
 }
 
+export function formatClubDayHeader(date: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: CLUB_TIME_ZONE,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(clubLocalDate(date, "12:00"))
+}
+
 export function formatClubTime(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: CLUB_TIME_ZONE,
@@ -48,6 +57,22 @@ export function clubDayBounds(date: string) {
   return {
     from: `${date}T00:00:00${CLUB_UTC_OFFSET}`,
     to: `${nextDate(date)}T00:00:00${CLUB_UTC_OFFSET}`,
+  }
+}
+
+export function clubWeekDates(start: string, days = 7) {
+  const dates = [start]
+  for (let index = 1; index < days; index += 1) {
+    dates.push(nextDate(dates[index - 1]!))
+  }
+  return dates
+}
+
+export function clubWeekBounds(start: string, days = 7) {
+  const dates = clubWeekDates(start, days)
+  return {
+    from: `${start}T00:00:00${CLUB_UTC_OFFSET}`,
+    to: `${nextDate(dates[dates.length - 1]!)}T00:00:00${CLUB_UTC_OFFSET}`,
   }
 }
 
@@ -78,6 +103,35 @@ export function buildFacilityDaySlots({
   }
 
   return slots
+}
+
+export type FacilityDaySchedule = {
+  date: string
+  slots: FacilitySlot[]
+}
+
+export function buildFacilityWeekSlots({
+  facility,
+  facilities,
+  bookings,
+  start,
+  days = 7,
+}: {
+  facility: Facility
+  facilities: Facility[]
+  bookings: Booking[]
+  start: string
+  days?: number
+}): FacilityDaySchedule[] {
+  return clubWeekDates(start, days).map((date) => ({
+    date,
+    slots: buildFacilityDaySlots({
+      facility,
+      facilities,
+      bookings,
+      date,
+    }),
+  }))
 }
 
 function slotForRange(

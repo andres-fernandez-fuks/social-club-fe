@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router"
 import { afterEach, expect, test, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { theme } from "../theme.ts"
-import { clubDayBounds, clubToday } from "../club/schedule.ts"
+import { clubToday, clubWeekBounds, clubWeekDates, formatClubDayHeader } from "../club/schedule.ts"
 import { findCurrentRoute } from "./routes.tsx"
 import { AppRoutes } from "./router.tsx"
 
@@ -81,7 +81,8 @@ test("persons page renders the club table", async () => {
 
 test("facility detail path renders the schedule view", async () => {
   const date = clubToday()
-  const bounds = clubDayBounds(date)
+  const bounds = clubWeekBounds(date)
+  const weekDates = clubWeekDates(date)
   const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
     if (url.includes("/api/v1/bookings/")) {
@@ -171,8 +172,20 @@ test("facility detail path renders the schedule view", async () => {
   expect(screen.getByRole("img", { name: "Type" })).toBeInTheDocument()
   expect(screen.getByText("Tennis")).toBeInTheDocument()
   expect(screen.queryByText("Parent")).not.toBeInTheDocument()
+  expect(screen.getByRole("heading", { name: "Schedule" })).toBeInTheDocument()
+  expect(screen.getByRole("tab", { name: "Today" })).toBeInTheDocument()
+  expect(screen.getByRole("tab", { name: "This week" })).toBeInTheDocument()
   expect(await screen.findByText("Lucía Fernández")).toBeInTheDocument()
   expect(document.title).toBe("Facilities · Admin")
+
+  fireEvent.click(screen.getByRole("tab", { name: "This week" }))
+  for (const weekDate of weekDates) {
+    expect(screen.getByText(formatClubDayHeader(weekDate))).toBeInTheDocument()
+  }
+  expect(screen.queryByText("Lucía Fernández")).not.toBeInTheDocument()
+  expect(screen.getByText("Booked")).toBeInTheDocument()
+  fireEvent.mouseOver(screen.getByText("Booked"))
+  expect(await screen.findByRole("tooltip", { name: "Lucía Fernández" })).toBeInTheDocument()
 
   const bookingUrls = fetchMock.mock.calls
     .map(([input]) =>

@@ -1,6 +1,14 @@
 import { expect, test } from "vitest"
 import type { Booking, Facility } from "../api/types.ts"
-import { buildFacilityDaySlots, clubDayBounds, clubToday, formatClubTime } from "./schedule.ts"
+import {
+  buildFacilityDaySlots,
+  buildFacilityWeekSlots,
+  clubDayBounds,
+  clubToday,
+  clubWeekBounds,
+  clubWeekDates,
+  formatClubTime,
+} from "./schedule.ts"
 
 const tennis: Facility = {
   id: 1,
@@ -44,6 +52,22 @@ test("club day bounds match the bookings list window", () => {
   })
 })
 
+test("club week covers today and the next six days", () => {
+  expect(clubWeekDates("2026-12-30")).toEqual([
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+  ])
+  expect(clubWeekBounds("2026-12-30")).toEqual({
+    from: "2026-12-30T00:00:00-03:00",
+    to: "2027-01-06T00:00:00-03:00",
+  })
+})
+
 test("builds hourly slots and marks a confirmed booking", () => {
   const slots = buildFacilityDaySlots({
     facility: tennis,
@@ -57,4 +81,17 @@ test("builds hourly slots and marks a confirmed booking", () => {
   const booked = slots.find((slot) => slot.status === "booked")
   expect(booked?.detail).toBe("Lucía Fernández")
   expect(formatClubTime(booked!.startAt)).toBe("19:00")
+})
+
+test("week slots keep a booking on its own day", () => {
+  const week = buildFacilityWeekSlots({
+    facility: tennis,
+    facilities: [tennis],
+    bookings: [booking()],
+    start: "2026-12-30",
+  })
+
+  expect(week).toHaveLength(7)
+  expect(week[0]?.slots.some((slot) => slot.status === "booked")).toBe(true)
+  expect(week[1]?.slots.every((slot) => slot.status === "available")).toBe(true)
 })
