@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router"
 import { afterEach, expect, test, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { theme } from "../theme.ts"
+import { clubDayBounds, clubToday } from "../club/schedule.ts"
 import { findCurrentRoute } from "./routes.tsx"
 import { AppRoutes } from "./router.tsx"
 
@@ -76,4 +77,110 @@ test("persons page renders the club table", async () => {
   expect(await screen.findByRole("heading", { name: "Persons" })).toBeInTheDocument()
   expect(screen.getAllByRole("link", { name: "Persons" }).length).toBeGreaterThan(0)
   expect(document.title).toBe("Persons · Admin")
+})
+
+test("facility detail path renders the schedule view", async () => {
+  const date = clubToday()
+  const bounds = clubDayBounds(date)
+  const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
+    if (url.includes("/api/v1/bookings/")) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify([
+            {
+              id: 12,
+              uuid: "booking-12",
+              person_id: 1,
+              person: { id: 1, first_name: "Lucía", last_name: "Fernández" },
+              facility_id: 1,
+              start_at: `${date}T19:00:00-03:00`,
+              end_at: `${date}T20:00:00-03:00`,
+              status: "confirmed",
+              price: "8500.00",
+              created_at: "2026-12-29T00:00:00+00:00",
+              updated_at: "2026-12-29T00:00:00+00:00",
+            },
+          ]),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "X-Pagination": JSON.stringify({
+                total: 1,
+                total_pages: 1,
+                first_page: 1,
+                last_page: 1,
+                page: 1,
+              }),
+            },
+          },
+        ),
+      )
+    }
+
+    if (url.includes("/api/v1/facilities/1")) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            id: 1,
+            uuid: "facility-1",
+            name: "Tennis 1",
+            facility_type: "tennis",
+            status: "available",
+            capacity: 4,
+            slot_minutes: 60,
+            parent_id: null,
+            created_at: "2026-12-29T00:00:00+00:00",
+            updated_at: "2026-12-29T00:00:00+00:00",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+    }
+
+    return Promise.resolve(
+      new Response("[]", {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Pagination": JSON.stringify({
+            total: 0,
+            total_pages: 1,
+            first_page: 1,
+            last_page: 1,
+            page: 1,
+          }),
+        },
+      }),
+    )
+  })
+  vi.stubGlobal("fetch", fetchMock)
+
+  render(
+    <ThemeProvider theme={theme} defaultMode="dark" noSsr>
+      <MemoryRouter initialEntries={["/admin/facilities/1"]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
+
+  expect(await screen.findByRole("heading", { name: "Tennis 1" })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Back to facilities" })).toBeInTheDocument()
+  expect(await screen.findByRole("img", { name: "Tennis court" })).toBeInTheDocument()
+  expect(screen.getByRole("img", { name: "Type" })).toBeInTheDocument()
+  expect(screen.getByText("Tennis")).toBeInTheDocument()
+  expect(screen.queryByText("Parent")).not.toBeInTheDocument()
+  expect(await screen.findByText("Lucía Fernández")).toBeInTheDocument()
+  expect(document.title).toBe("Facilities · Admin")
+
+  const bookingUrls = fetchMock.mock.calls
+    .map(([input]) =>
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+    )
+    .filter((url) => url.includes("/api/v1/bookings/"))
+  expect(bookingUrls.length).toBeGreaterThan(0)
+  expect(bookingUrls[0]).toContain("facility_id=1")
+  expect(bookingUrls[0]).toContain(`from=${encodeURIComponent(bounds.from)}`)
+  expect(bookingUrls[0]).toContain(`to=${encodeURIComponent(bounds.to)}`)
 })

@@ -1,6 +1,7 @@
 export { apiClient, ApiClient, parsePagination, readApiBaseUrl } from "./client.ts"
 export { ApiError } from "./errors.ts"
 export { booksService, createBooksService } from "./books.ts"
+export { bookingsService, createBookingsService } from "./bookings.ts"
 export { createFacilitiesService, facilitiesService } from "./facilities.ts"
 export { createHealthService, healthService } from "./health.ts"
 export { createMembershipsService, membershipsService } from "./memberships.ts"
@@ -11,6 +12,10 @@ export type {
   Book,
   BookPatch,
   BookWrite,
+  Booking,
+  BookingListParams,
+  BookingPerson,
+  BookingStatus,
   DocumentType,
   Facility,
   FacilityPatch,

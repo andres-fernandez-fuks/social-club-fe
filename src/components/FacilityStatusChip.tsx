@@ -8,11 +8,18 @@ const statusTone: Record<FacilityStatus, SoftChipTone> = {
   closed: "error",
 }
 
-export function FacilityStatusChip({ status }: { status: FacilityStatus }) {
+export function FacilityStatusChip({
+  status,
+  size = "small",
+}: {
+  status: FacilityStatus
+  size?: "small" | "medium"
+}) {
   return (
     <SoftChip
       tone={statusTone[status] ?? "primary"}
       label={optionLabel(facilityStatusOptions, status)}
+      size={size}
     />
   )
 }

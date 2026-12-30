@@ -46,6 +46,7 @@ The admin UI talks to these backend resources:
 - Persons → `/api/v1/persons`
 - Memberships → `/api/v1/memberships`
 - Facilities → `/api/v1/facilities`
+- Bookings → `/api/v1/bookings`
 
 List endpoints return a JSON array. Pagination metadata is in the `X-Pagination` header. Errors use RFC 9457 Problem Details (`application/problem+json`). Match those contracts when adding or changing API calls.
 
@@ -57,3 +58,5 @@ List endpoints return a JSON array. Pagination metadata is in the `X-Pagination`
 - Admin CRUD for persons, memberships, and facilities lives in `src/pages`. Keep enum values aligned with the backend models.
 - Reservation conflicts, membership history, and similar integrity rules belong in the backend, not only in UI checks.
 - Single club vs multi-tenant SaaS is undecided in the backend. Ask before designing tenancy, auth, or the top-level data model around either choice.
+- Generic facility photos are frontend assets keyed by `facility_type`. Store them in `src/assets/facilities/` and look them up through `facilityTypePhotos` in `src/club/facilityPhotos.ts`. Do not add photo fields, uploads, or storage to the backend for these category images. Per-facility photos of a specific court would be a different feature.
+- This admin UI is for desktop. Do not add device or mobile layout work, checks, or tests unless asked.

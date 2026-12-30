@@ -48,6 +48,7 @@ type CrudPageProps<T extends { id: number }> = {
   toForm: (row?: T) => Record<string, string>
   onSave: (values: Record<string, string>, row?: T) => Promise<void>
   onDelete: (row: T) => Promise<void>
+  extraActions?: (row: T) => ReactNode
 }
 
 export function CrudPage<T extends { id: number }>({
@@ -63,6 +64,7 @@ export function CrudPage<T extends { id: number }>({
   toForm,
   onSave,
   onDelete,
+  extraActions,
 }: CrudPageProps<T>) {
   const [editing, setEditing] = useState<T | "new" | null>(null)
   const [values, setValues] = useState<Record<string, string>>({})
@@ -165,6 +167,7 @@ export function CrudPage<T extends { id: number }>({
                   </TableCell>
                 ))}
                 <TableCell>
+                  {extraActions?.(row)}
                   <IconButton aria-label={`Edit ${singular}`} onClick={() => openEdit(row)}>
                     <EditOutlinedIcon />
                   </IconButton>

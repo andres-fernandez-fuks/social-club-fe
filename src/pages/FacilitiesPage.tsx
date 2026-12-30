@@ -1,4 +1,7 @@
 import { useCallback } from "react"
+import IconButton from "@mui/material/IconButton"
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined"
+import { Link as RouterLink } from "react-router"
 import { facilitiesService } from "../api/facilities.ts"
 import { listAll } from "../api/listAll.ts"
 import type { Facility, FacilityStatus, FacilityType } from "../api/types.ts"
@@ -113,6 +116,15 @@ export function FacilitiesPage() {
         await facilitiesService.delete(row.id)
         reload()
       }}
+      extraActions={(row) => (
+        <IconButton
+          aria-label={`View ${row.name} schedule`}
+          component={RouterLink}
+          to={`/admin/facilities/${row.id}`}
+        >
+          <VisibilityOutlinedIcon />
+        </IconButton>
+      )}
     />
   )
 }

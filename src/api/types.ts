@@ -161,3 +161,33 @@ export type FacilityWrite = {
 }
 
 export type FacilityPatch = Partial<FacilityWrite>
+
+export type BookingStatus = "pending" | "confirmed" | "cancelled"
+
+export type BookingPerson = {
+  id: number
+  first_name: string
+  last_name: string
+}
+
+export type Booking = {
+  id: number
+  uuid: string
+  person_id: number
+  person?: BookingPerson
+  facility_id: number
+  start_at: string
+  end_at: string
+  status: BookingStatus
+  price: string
+  created_at: string
+  updated_at: string
+}
+
+export type BookingListParams = PageParams & {
+  facility_id?: number
+  person_id?: number
+  status?: BookingStatus
+  from?: string
+  to?: string
+}
