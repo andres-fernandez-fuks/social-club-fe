@@ -1,4 +1,5 @@
 import type {
+  BookingStatus,
   DocumentType,
   FacilityStatus,
   FacilityType,
@@ -39,6 +40,12 @@ export const facilityStatusOptions: { value: FacilityStatus; label: string }[] =
   { value: "available", label: "Available" },
   { value: "maintenance", label: "Maintenance" },
   { value: "closed", label: "Closed" },
+]
+
+export const bookingStatusOptions: { value: BookingStatus; label: string }[] = [
+  { value: "pending", label: "Pending" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "cancelled", label: "Cancelled" },
 ]
 
 export function optionLabel(

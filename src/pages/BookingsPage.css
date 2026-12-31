@@ -1,0 +1,76 @@
+.bookings table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.bookings th:nth-child(1),
+.bookings td:nth-child(1) {
+  width: 8%;
+}
+
+.bookings th:nth-child(2),
+.bookings td:nth-child(2),
+.bookings th:nth-child(3),
+.bookings td:nth-child(3) {
+  width: 15%;
+}
+
+.bookings th:nth-child(4),
+.bookings td:nth-child(4),
+.bookings th:nth-child(5),
+.bookings td:nth-child(5) {
+  width: 18%;
+}
+
+.bookings th:nth-child(6),
+.bookings td:nth-child(6) {
+  width: 14%;
+}
+
+.bookings th:nth-child(7),
+.bookings td:nth-child(7) {
+  width: 12%;
+}
+
+.bookings .MuiTableCell-root {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.bookings .MuiTableCell-root .MuiTextField-root,
+.bookings .MuiTableCell-root .MuiInputBase-root {
+  min-width: 0;
+  width: 100%;
+}
+
+.bookings .MuiTableCell-root select.MuiNativeSelect-select {
+  padding-left: 32px;
+  text-align: center;
+}
+
+.bookings .MuiTableSortLabel-root {
+  justify-content: center;
+}
+
+.bookings .MuiTablePagination-root {
+  display: flex;
+  justify-content: center;
+}
+
+.bookings .MuiTablePagination-toolbar {
+  justify-content: center;
+  padding-left: 0;
+}
+
+.bookings .MuiTablePagination-selectLabel,
+.bookings .MuiTablePagination-select,
+.bookings .MuiTablePagination-input {
+  display: none;
+}
+
+.booking-instant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}

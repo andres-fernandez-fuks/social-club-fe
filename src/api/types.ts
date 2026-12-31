@@ -185,9 +185,18 @@ export type Booking = {
 }
 
 export type BookingListParams = PageParams & {
+  sort?: string
+  id?: number
   facility_id?: number
   person_id?: number
   status?: BookingStatus
+  price?: string
+  start_at?: string
+  start_at__gte?: string
+  start_at__lt?: string
+  end_at?: string
+  end_at__gte?: string
+  end_at__lt?: string
   from?: string
   to?: string
 }

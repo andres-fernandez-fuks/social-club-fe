@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
+import { BookingsPage } from "../pages/BookingsPage.tsx"
 import { DashboardPage } from "../pages/DashboardPage.tsx"
+import { EarningsPage } from "../pages/EarningsPage.tsx"
 import { FacilitiesPage } from "../pages/FacilitiesPage.tsx"
 import { MembershipsPage } from "../pages/MembershipsPage.tsx"
 import { PersonsPage } from "../pages/PersonsPage.tsx"
@@ -20,6 +22,16 @@ export const routes: AppRoute[] = [
     label: "Dashboard",
     path: homePath,
     element: <DashboardPage />,
+  },
+  {
+    label: "Bookings",
+    path: "/admin/bookings",
+    element: <BookingsPage />,
+  },
+  {
+    label: "Earnings",
+    path: "/admin/earnings",
+    element: <EarningsPage />,
   },
   {
     label: "Persons",

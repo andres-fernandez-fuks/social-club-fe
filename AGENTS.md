@@ -53,6 +53,8 @@ Facility prices are catalog windows keyed by membership category and facility ty
 
 List endpoints return a JSON array. Pagination metadata is in the `X-Pagination` header. Errors use RFC 9457 Problem Details (`application/problem+json`). Match those contracts when adding or changing API calls.
 
+List endpoints accept model-field filters and `sort`. A bare field name is equality (`status=confirmed`). Lookups use `field__ne`, `field__gt`, `field__gte`, `field__lt`, `field__lte`, and `field__isnull`. `sort` is a field name, a leading `-` for descending, or a comma-separated list (`sort=-start_at`). `page` starts at 1. The Bookings page requests `page_size=25` and keeps filtering, sorting, and pagination on the server.
+
 ## Working rules
 
 - Keep this repo a Vite + React + TypeScript admin UI. Follow existing patterns in `src/api`, `src/app/routes.tsx`, and `src/theme`.
