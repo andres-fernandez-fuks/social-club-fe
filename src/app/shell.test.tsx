@@ -197,3 +197,104 @@ test("facility detail path renders the schedule view", async () => {
   expect(bookingUrls[0]).toContain(`from=${encodeURIComponent(bounds.from)}`)
   expect(bookingUrls[0]).toContain(`to=${encodeURIComponent(bounds.to)}`)
 })
+
+test("prices page shows current prices and category history", async () => {
+  const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
+    if (url.includes("/api/v1/facility-prices/")) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify([
+            {
+              id: 1,
+              uuid: "price-1",
+              category: "active",
+              category_name: "Active",
+              facility_type: "tennis",
+              amount: "8500.00",
+              valid_from: "2020-01-01T00:00:00+00:00",
+              valid_to: "2027-01-01T00:00:00+00:00",
+              created_at: "2026-12-30T00:00:00+00:00",
+              updated_at: "2026-12-30T00:00:00+00:00",
+            },
+            {
+              id: 2,
+              uuid: "price-2",
+              category: "active",
+              category_name: "Active",
+              facility_type: "tennis",
+              amount: "9000.00",
+              valid_from: "2027-01-01T00:00:00+00:00",
+              valid_to: null,
+              created_at: "2026-12-30T00:00:00+00:00",
+              updated_at: "2026-12-30T00:00:00+00:00",
+            },
+            {
+              id: 3,
+              uuid: "price-3",
+              category: "cadet",
+              category_name: "Cadet",
+              facility_type: "tennis",
+              amount: "5000.00",
+              valid_from: "2020-01-01T00:00:00+00:00",
+              valid_to: null,
+              created_at: "2026-12-30T00:00:00+00:00",
+              updated_at: "2026-12-30T00:00:00+00:00",
+            },
+          ]),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "X-Pagination": JSON.stringify({
+                total: 3,
+                total_pages: 1,
+                first_page: 1,
+                last_page: 1,
+                page: 1,
+              }),
+            },
+          },
+        ),
+      )
+    }
+
+    return Promise.resolve(
+      new Response("[]", {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Pagination": JSON.stringify({
+            total: 0,
+            total_pages: 1,
+            first_page: 1,
+            last_page: 1,
+            page: 1,
+          }),
+        },
+      }),
+    )
+  })
+  vi.stubGlobal("fetch", fetchMock)
+
+  render(
+    <ThemeProvider theme={theme} defaultMode="dark" noSsr>
+      <MemoryRouter initialEntries={["/admin/prices"]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
+
+  expect(await screen.findByRole("heading", { name: "Prices" })).toBeInTheDocument()
+  expect(screen.getByRole("tab", { name: "All categories" })).toBeInTheDocument()
+  expect(await screen.findByText("9,000.00")).toBeInTheDocument()
+  expect(screen.getByText("5,000.00")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Update Tennis Active price" })).toBeInTheDocument()
+  expect(document.title).toBe("Prices · Admin")
+
+  fireEvent.click(screen.getByRole("tab", { name: "Active" }))
+  expect(screen.getByRole("heading", { name: "Price history" })).toBeInTheDocument()
+  expect(screen.getByText("8,500.00")).toBeInTheDocument()
+  expect(screen.getAllByText("9,000.00").length).toBeGreaterThan(0)
+  expect(screen.getByText("Current")).toBeInTheDocument()
+})

@@ -3,6 +3,7 @@ import { DashboardPage } from "../pages/DashboardPage.tsx"
 import { FacilitiesPage } from "../pages/FacilitiesPage.tsx"
 import { MembershipsPage } from "../pages/MembershipsPage.tsx"
 import { PersonsPage } from "../pages/PersonsPage.tsx"
+import { PricesPage } from "../pages/PricesPage.tsx"
 
 export const appName = "Admin"
 export const adminBase = "/admin"
@@ -34,6 +35,11 @@ export const routes: AppRoute[] = [
     label: "Facilities",
     path: "/admin/facilities",
     element: <FacilitiesPage />,
+  },
+  {
+    label: "Prices",
+    path: "/admin/prices",
+    element: <PricesPage />,
   },
 ]
 

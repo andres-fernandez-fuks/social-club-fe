@@ -8,8 +8,14 @@
 .sidebar {
   width: 240px;
   flex: none;
-  background: var(--mui-palette-sidebar-background);
-  border-right: 1px solid var(--mui-palette-divider);
+  margin: 16px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    var(--mui-palette-sidebar-background) 0%,
+    var(--mui-palette-sidebar-backgroundEnd) 100%
+  );
+  border-right: 0;
   padding: 24px 16px;
   color: var(--mui-palette-sidebar-text);
 }

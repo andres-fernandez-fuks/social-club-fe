@@ -7,6 +7,7 @@ export type ChartPalette = {
 
 export type SidebarPalette = {
   background: string
+  backgroundEnd: string
   text: string
   hover: string
   activeBackground: string
@@ -51,13 +52,14 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
       4: "#ca8a04",
     },
     sidebar: {
-      background: "#ffffff",
-      text: "#4b5563",
-      hover: "#eef1f6",
-      activeBackground: "#eef1f6",
-      activeText: "#3f51b5",
-      brand: "#3f51b5",
-      brandBackground: "#ffffff",
+      background: "#0057FF",
+      backgroundEnd: "#0036E0",
+      text: "#ffffff",
+      hover: "#0046D6",
+      activeBackground: "#0038B8",
+      activeText: "#ffffff",
+      brand: "#ffffff",
+      brandBackground: "#0038B8",
     },
   },
   dark: {
@@ -79,13 +81,14 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
       4: "#eab308",
     },
     sidebar: {
-      background: "#1565c0",
+      background: "#0057FF",
+      backgroundEnd: "#0036E0",
       text: "#ffffff",
-      hover: "#1254b0",
-      activeBackground: "#114a9e",
+      hover: "#0046D6",
+      activeBackground: "#0038B8",
       activeText: "#ffffff",
       brand: "#ffffff",
-      brandBackground: "#114a9e",
+      brandBackground: "#0038B8",
     },
   },
 }

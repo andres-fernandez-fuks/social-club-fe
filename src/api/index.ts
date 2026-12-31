@@ -3,6 +3,7 @@ export { ApiError } from "./errors.ts"
 export { booksService, createBooksService } from "./books.ts"
 export { bookingsService, createBookingsService } from "./bookings.ts"
 export { createFacilitiesService, facilitiesService } from "./facilities.ts"
+export { createFacilityPricesService, facilityPricesService } from "./facilityPrices.ts"
 export { createHealthService, healthService } from "./health.ts"
 export { createMembershipsService, membershipsService } from "./memberships.ts"
 export { createPersonsService, personsService } from "./persons.ts"
@@ -21,6 +22,9 @@ export type {
   FacilityPatch,
   FacilityStatus,
   FacilityType,
+  FacilityPrice,
+  FacilityPriceListParams,
+  FacilityPriceWrite,
   FacilityWrite,
   Healthz,
   Membership,

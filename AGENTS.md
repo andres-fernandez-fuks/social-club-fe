@@ -47,6 +47,9 @@ The admin UI talks to these backend resources:
 - Memberships → `/api/v1/memberships`
 - Facilities → `/api/v1/facilities`
 - Bookings → `/api/v1/bookings`
+- Facility prices → `/api/v1/facility-prices`
+
+Facility prices are catalog windows keyed by membership category and facility type. `GET /api/v1/facility-prices/?current=true` returns the open price for each pair. Creating a price with `POST /api/v1/facility-prices/` closes the previous open window. There is no update or delete endpoint; a price change is a new window.
 
 List endpoints return a JSON array. Pagination metadata is in the `X-Pagination` header. Errors use RFC 9457 Problem Details (`application/problem+json`). Match those contracts when adding or changing API calls.
 
@@ -55,7 +58,7 @@ List endpoints return a JSON array. Pagination metadata is in the `X-Pagination`
 - Keep this repo a Vite + React + TypeScript admin UI. Follow existing patterns in `src/api`, `src/app/routes.tsx`, and `src/theme`.
 - `legacy/` is the previous Create React App. It is reference only and is not part of this app.
 - Do not invent backend fields, endpoints, or persistence. If the UI needs data the API does not provide, check the backend repo first.
-- Admin CRUD for persons, memberships, and facilities lives in `src/pages`. Keep enum values aligned with the backend models.
+- Admin CRUD for persons, memberships, facilities, and prices lives in `src/pages`. Keep enum values aligned with the backend models.
 - Reservation conflicts, membership history, and similar integrity rules belong in the backend, not only in UI checks.
 - Single club vs multi-tenant SaaS is undecided in the backend. Ask before designing tenancy, auth, or the top-level data model around either choice.
 - Generic facility photos are frontend assets keyed by `facility_type`. Store them in `src/assets/facilities/` and look them up through `facilityTypePhotos` in `src/club/facilityPhotos.ts`. Do not add photo fields, uploads, or storage to the backend for these category images. Per-facility photos of a specific court would be a different feature.

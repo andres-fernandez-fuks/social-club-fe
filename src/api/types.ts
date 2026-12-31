@@ -191,3 +191,29 @@ export type BookingListParams = PageParams & {
   from?: string
   to?: string
 }
+
+export type FacilityPrice = {
+  id: number
+  uuid: string
+  category: MembershipCategory
+  category_name: string
+  facility_type: FacilityType
+  amount: string
+  valid_from: string
+  valid_to: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type FacilityPriceWrite = {
+  category: MembershipCategory
+  facility_type: FacilityType
+  amount: string
+  valid_from: string
+}
+
+export type FacilityPriceListParams = PageParams & {
+  facility_type?: FacilityType
+  category?: MembershipCategory
+  current?: boolean
+}

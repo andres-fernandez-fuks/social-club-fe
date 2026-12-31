@@ -33,6 +33,12 @@ export const theme = createTheme({
       defaultProps: {
         align: "center",
       },
+      styleOverrides: {
+        root: {
+          textAlign: "center",
+          verticalAlign: "middle",
+        },
+      },
     },
     MuiButton: {
       variants: [
