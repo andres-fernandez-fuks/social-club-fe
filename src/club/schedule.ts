@@ -141,15 +141,7 @@ function slotForRange(
   startAt: Date,
   endAt: Date,
 ): FacilitySlot {
-  if (facility.status === "maintenance" || facility.status === "closed") {
-    return {
-      startAt,
-      endAt,
-      status: "unavailable",
-      label: "Unavailable",
-      detail: "This facility is not bookable.",
-    }
-  }
+  const unavailable = facility.status === "maintenance" || facility.status === "closed"
 
   const overlapping = bookings.filter((booking) =>
     overlaps(new Date(booking.start_at), new Date(booking.end_at), startAt, endAt),
@@ -160,11 +152,20 @@ function slotForRange(
       startAt,
       endAt,
       status: "booked",
-      label: "Booked",
+      label: unavailable ? "Booked · Review" : "Booked",
       detail: ownBooking.person ? personName(ownBooking.person) : `Person ${ownBooking.person_id}`,
     }
   }
 
+  if (unavailable) {
+    return {
+      startAt,
+      endAt,
+      status: "unavailable",
+      label: facility.status === "maintenance" ? "Maintenance" : "Closed",
+      detail: "This facility is not bookable.",
+    }
+  }
   const blockingBooking = overlapping[0]
   if (blockingBooking) {
     const blockingFacility = facilities.find((item) => item.id === blockingBooking.facility_id)

@@ -40,6 +40,20 @@ function booking(overrides: Partial<Booking> = {}): Booking {
   }
 }
 
+test("blocking maintenance keeps an existing reservation visible for review", () => {
+  const slots = buildFacilityDaySlots({
+    facility: { ...tennis, status: "maintenance" },
+    facilities: [tennis],
+    bookings: [booking()],
+    date: "2026-12-30",
+  })
+  expect(slots.filter((slot) => slot.status === "booked")).toMatchObject([
+    { label: "Booked · Review", detail: "Lucía Fernández" },
+  ])
+  expect(slots[0]).toMatchObject({ status: "unavailable", label: "Maintenance" })
+  expect(slots.some((slot) => slot.status === "available")).toBe(false)
+})
+
 test("club today uses the Argentina calendar date", () => {
   expect(clubToday(new Date("2026-12-30T02:30:00.000Z"))).toBe("2026-12-29")
   expect(clubToday(new Date("2026-12-30T03:00:00.000Z"))).toBe("2026-12-30")

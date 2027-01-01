@@ -24,10 +24,12 @@ function price(overrides: Partial<FacilityPrice> = {}): FacilityPrice {
   }
 }
 
-test("formats catalog amounts with two decimals", () => {
-  expect(formatPriceAmount("8500.00")).toBe("$ 8,500.00")
-  expect(formatPriceAmount(0)).toBe("$ 0.00")
-  expect(formatPriceAmount(-42)).toBe("-$ 42.00")
+test("rounds displayed amounts to whole units", () => {
+  expect(formatPriceAmount("8500.49")).toBe("$ 8,500")
+  expect(formatPriceAmount("8500.50")).toBe("$ 8,501")
+  expect(formatPriceAmount(0)).toBe("$ 0")
+  expect(formatPriceAmount(-0.25)).toBe("$ 0")
+  expect(formatPriceAmount(-42.75)).toBe("-$ 43")
 })
 
 test("converts a club datetime-local value to an Argentina timestamp", () => {

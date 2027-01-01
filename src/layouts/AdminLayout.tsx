@@ -20,7 +20,7 @@ function SidebarLink({ route, icon }: { route: AppRoute; icon?: ReactNode }) {
       className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
     >
       {icon}
-      {route.label}
+      {route.menuLabel ?? route.label}
     </NavLink>
   )
 }

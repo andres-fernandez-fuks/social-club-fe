@@ -23,6 +23,7 @@ export type RevenueReport = {
 }
 
 export type ExpenseReport = {
+  expense_breakdown: { salaries: string; maintenance: string }
   total_expenses: string
   past_expenses: string
   projected_expenses: string
@@ -31,6 +32,7 @@ export type ExpenseReport = {
   by_period: { period: string; expenses: string }[]
 }
 export type SummaryReport = {
+  expense_breakdown: ExpenseReport["expense_breakdown"]
   total_revenue: string
   total_expenses: string
   net_profit: string

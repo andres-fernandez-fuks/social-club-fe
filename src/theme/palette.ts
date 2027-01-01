@@ -25,7 +25,10 @@ export type TablePalette = {
   border: string
 }
 
+export type ChipPalette = Record<"amber" | "sky" | "violet" | "mint" | "slate" | "rose", string>
+
 export type SchemePalette = {
+  chip: ChipPalette
   table: TablePalette
   primary: { main: string; contrastText: string }
   secondary: { main: string; contrastText: string }
@@ -44,6 +47,14 @@ export type SchemePalette = {
 
 export const palettes: Record<"light" | "dark", SchemePalette> = {
   light: {
+    chip: {
+      amber: "#895000",
+      sky: "#155599",
+      violet: "#6a2ca4",
+      mint: "#006443",
+      slate: "#444e61",
+      rose: "#a81538",
+    },
     table: {
       background: "#ffffff",
       header: "#eef1f6",
@@ -81,6 +92,14 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
     },
   },
   dark: {
+    chip: {
+      amber: "#ffda78",
+      sky: "#94daff",
+      violet: "#e1baff",
+      mint: "#6ff3ba",
+      slate: "#d0d5e0",
+      rose: "#ffb4bd",
+    },
     table: {
       background: "#323447",
       header: "#2b2d40",

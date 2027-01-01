@@ -598,15 +598,15 @@ test("prices page shows current prices and category history", async () => {
 
   expect(await screen.findByRole("heading", { name: "Pricing" })).toBeInTheDocument()
   expect(screen.getByRole("tab", { name: "All categories" })).toBeInTheDocument()
-  expect(await screen.findByText("$ 9,000.00")).toBeInTheDocument()
-  expect(screen.getByText("$ 5,000.00")).toBeInTheDocument()
+  expect(await screen.findByText("$ 9,000")).toBeInTheDocument()
+  expect(screen.getByText("$ 5,000")).toBeInTheDocument()
   expect(screen.getByRole("button", { name: "Update Tennis Active price" })).toBeInTheDocument()
   expect(document.title).toBe("Pricing · Admin")
 
   fireEvent.click(screen.getByRole("tab", { name: "Active" }))
   expect(screen.getByRole("heading", { name: "Price history" })).toBeInTheDocument()
-  expect(screen.getByText("$ 8,500.00")).toBeInTheDocument()
-  expect(screen.getAllByText("$ 9,000.00").length).toBeGreaterThan(0)
+  expect(screen.getByText("$ 8,500")).toBeInTheDocument()
+  expect(screen.getAllByText("$ 9,000").length).toBeGreaterThan(0)
   expect(screen.getByText("Current")).toBeInTheDocument()
 })
 
@@ -620,10 +620,11 @@ test("Financials keeps the selected grouping across report tabs", async () => {
     if (url.pathname === "/api/v1/financials/expenses")
       return Response.json({
         total_expenses: "4000.00",
+        expense_breakdown: { salaries: "3000.00", maintenance: "1000.00" },
         past_expenses: "3500.00",
         projected_expenses: "500.00",
-        by_job_type: [{ job_type: "maintenance", expenses: "4000.00" }],
-        by_employment_type: [{ employment_type: "full_time", expenses: "4000.00" }],
+        by_job_type: [{ job_type: "maintenance", expenses: "3000.00" }],
+        by_employment_type: [{ employment_type: "full_time", expenses: "3000.00" }],
         by_period: [period],
       })
     if (url.pathname === "/api/v1/financials/summary")
@@ -666,17 +667,18 @@ test("Financials keeps the selected grouping across report tabs", async () => {
   expect(screen.getByRole("heading", { name: "Financial overview" })).toBeInTheDocument()
   expect(requests[0].pathname).toBe("/api/v1/financials/revenue")
   expect(requests[0].searchParams.get("group_by")).toBe("month")
-  expect(screen.getByText("$ 2,000.00")).toBeInTheDocument()
+  expect(screen.getByText("$ 2,000")).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "day" } })
   expect(await screen.findByText("No confirmed bookings match these filters.")).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText("Facility type"), { target: { value: "tennis" } })
   expect(requests.at(-1)?.searchParams.get("facility_type")).toBe("tennis")
   fireEvent.click(screen.getByRole("tab", { name: "Spending" }))
-  expect(await screen.findByText("Maintenance")).toBeInTheDocument()
+  expect(await screen.findByText("Salaries by role")).toBeInTheDocument()
+  expect(screen.getByText("$ 1,000")).toBeInTheDocument()
   expect(screen.getByText("Full-time")).toBeInTheDocument()
   expect(requests.at(-1)?.searchParams.has("facility_type")).toBe(false)
   fireEvent.click(screen.getByRole("tab", { name: "Earnings" }))
-  expect(await screen.findByText("-$ 4,000.00")).toBeInTheDocument()
+  expect(await screen.findByText("-$ 4,000")).toBeInTheDocument()
   expect(screen.getByText("—")).toBeInTheDocument()
   expect(requests.at(-1)?.searchParams.get("group_by")).toBe("day")
 })

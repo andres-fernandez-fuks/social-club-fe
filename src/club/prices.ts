@@ -3,13 +3,13 @@ import { facilityTypeOptions } from "./options.ts"
 import { CLUB_TIME_ZONE, CLUB_UTC_OFFSET, clubToday, formatClubTime } from "./schedule.ts"
 
 const amountFormat = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 0,
 })
 const compactFormat = new Intl.NumberFormat("en-US", { notation: "compact" })
 
 function formatMoney(value: number, formatter: Intl.NumberFormat) {
-  return (value < 0 ? "-$ " : "$ ") + formatter.format(Math.abs(value))
+  const amount = formatter.format(Math.abs(value))
+  return (value < 0 && amount !== "0" ? "-$ " : "$ ") + amount
 }
 
 export function formatPriceAmount(amount: string | number | null) {
@@ -17,7 +17,7 @@ export function formatPriceAmount(amount: string | number | null) {
 }
 
 export function formatPriceTick(value: number) {
-  return formatMoney(value, compactFormat)
+  return formatMoney(value, Math.abs(value) < 1000 ? amountFormat : compactFormat)
 }
 
 export function formatPriceInstant(value: string) {

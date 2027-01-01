@@ -117,7 +117,9 @@ export function FacilitiesPage() {
           throw new Error("A facility cannot be its own parent")
         }
         if (row) {
-          await facilitiesService.replace(row.id, payload)
+          // The reported status can be a temporary maintenance override.
+          const { status, ...fields } = payload
+          await facilitiesService.patch(row.id, status === row.status ? fields : payload)
         } else {
           await facilitiesService.create(payload)
         }

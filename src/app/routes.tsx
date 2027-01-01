@@ -8,6 +8,7 @@ import { BookingsPage } from "../pages/BookingsPage.tsx"
 import { DashboardPage } from "../pages/DashboardPage.tsx"
 import { EarningsPage } from "../pages/EarningsPage.tsx"
 import { FacilitiesPage } from "../pages/FacilitiesPage.tsx"
+import { MaintenancePage } from "../pages/MaintenancePage.tsx"
 import { MembershipsPage } from "../pages/MembershipsPage.tsx"
 import { PersonsPage } from "../pages/PersonsPage.tsx"
 import { PricesPage } from "../pages/PricesPage.tsx"
@@ -18,6 +19,7 @@ export const adminBase = "/admin"
 export const homePath = "/admin/dashboard"
 
 export type AppRoute = {
+  menuLabel?: string
   label: string
   path: string
   element: ReactNode
@@ -59,9 +61,17 @@ export const navigation: NavItem[] = [
   },
   {
     icon: SportsTennisOutlined,
+    id: "facilities",
     label: "Facilities",
-    path: "/admin/facilities",
-    element: <FacilitiesPage />,
+    children: [
+      {
+        label: "Facilities",
+        menuLabel: "Overview",
+        path: "/admin/facilities",
+        element: <FacilitiesPage />,
+      },
+      { label: "Maintenance", path: "/admin/maintenance", element: <MaintenancePage /> },
+    ],
   },
   {
     id: "finances",

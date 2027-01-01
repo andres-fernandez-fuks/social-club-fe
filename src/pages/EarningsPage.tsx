@@ -5,6 +5,9 @@ import TrendingUpOutlined from "@mui/icons-material/TrendingUpOutlined"
 import EventAvailableOutlined from "@mui/icons-material/EventAvailableOutlined"
 import PercentOutlined from "@mui/icons-material/PercentOutlined"
 import SellOutlined from "@mui/icons-material/SellOutlined"
+import BuildOutlined from "@mui/icons-material/BuildOutlined"
+import GroupsOutlined from "@mui/icons-material/GroupsOutlined"
+import { PieChart } from "@mui/x-charts/PieChart"
 import {
   Tab,
   Tabs,
@@ -54,8 +57,8 @@ export function EarningsPage() {
           Financial overview
         </Typography>
         <Typography>
-          Estimated results from confirmed bookings and staff salaries. Payments, membership fees
-          and other costs are excluded.
+          Estimated results from confirmed bookings, staff salaries and maintenance. Payments,
+          membership fees and other costs are excluded.
         </Typography>
       </Box>
       <Tabs
@@ -403,17 +406,29 @@ function category(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", "-")
 }
 function Spending({ data, group }: { data: ExpenseReport; group: Group }) {
-  if (!data.by_period.length)
-    return <Alert severity="info">No salary expenses for this period.</Alert>
+  const { salaries, maintenance } = data.expense_breakdown
+  if (!data.by_period.length) return <Alert severity="info">No spending for this period.</Alert>
   return (
     <>
       <Metrics
         items={[
           {
-            label: "Estimated salaries",
+            label: "Total spending",
             value: formatPriceAmount(data.total_expenses),
             icon: AccountBalanceWalletOutlined,
             color: "warning.main",
+          },
+          {
+            label: "Estimated salaries",
+            value: formatPriceAmount(salaries),
+            icon: GroupsOutlined,
+            color: "info.main",
+          },
+          {
+            label: "Maintenance costs",
+            value: formatPriceAmount(maintenance),
+            icon: BuildOutlined,
+            color: "success.main",
           },
           {
             label: "Accrued",
@@ -431,32 +446,59 @@ function Spending({ data, group }: { data: ExpenseReport; group: Group }) {
       />
       <Typography variant="body2">
         Salaries accrue proportionally over each calendar month. Editing a salary also changes past
-        estimates.
+        estimates. Maintenance includes actual costs recorded on completed tasks, dated by
+        completion.
       </Typography>
-      <Trend
-        title={"Salary spending by " + group}
-        rows={data.by_period}
-        series={[{ key: "expenses", label: "Salaries" }]}
-      />
-      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
-        <Ranking
-          title="Spending by role"
-          rows={data.by_job_type.map((r) => ({ name: category(r.job_type), amount: r.expenses }))}
+      <Box
+        sx={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(320px, 1fr)", gap: 2 }}
+      >
+        <Trend
+          title={"Spending by " + group}
+          rows={data.by_period}
+          series={[{ key: "expenses", label: "Spending" }]}
         />
-        <Ranking
-          title="Spending by employment type"
-          rows={data.by_employment_type.map((r) => ({
-            name: category(r.employment_type),
-            amount: r.expenses,
-          }))}
-        />
+        <Paper sx={{ p: 2 }}>
+          <Typography variant="h6">Spending breakdown</Typography>
+          {Number(data.total_expenses) > 0 ? (
+            <PieChart
+              height={250}
+              series={[
+                {
+                  innerRadius: 52,
+                  valueFormatter: (item) => formatPriceAmount(item.value),
+                  data: [
+                    { id: "salaries", label: "Salaries", value: Number(salaries) },
+                    { id: "maintenance", label: "Maintenance", value: Number(maintenance) },
+                  ],
+                },
+              ]}
+            />
+          ) : (
+            <Typography>No spending for this period.</Typography>
+          )}
+        </Paper>
       </Box>
+      {data.by_job_type.length > 0 && (
+        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+          <Ranking
+            title="Salaries by role"
+            rows={data.by_job_type.map((r) => ({ name: category(r.job_type), amount: r.expenses }))}
+          />
+          <Ranking
+            title="Salaries by employment type"
+            rows={data.by_employment_type.map((r) => ({
+              name: category(r.employment_type),
+              amount: r.expenses,
+            }))}
+          />
+        </Box>
+      )}
     </>
   )
 }
 function Summary({ data, group }: { data: SummaryReport; group: Group }) {
   if (!data.by_period.length)
-    return <Alert severity="info">No bookings or salary expenses for this period.</Alert>
+    return <Alert severity="info">No bookings or expenses for this period.</Alert>
   return (
     <>
       <Metrics
@@ -488,7 +530,7 @@ function Summary({ data, group }: { data: SummaryReport; group: Group }) {
         ]}
       />
       <Typography>
-        Net earnings equal booking revenue minus salary costs. Past net earnings:{" "}
+        Net earnings equal booking revenue minus salaries and maintenance costs. Past net earnings:{" "}
         {formatPriceAmount(data.past_net_profit)} · Projected net earnings:{" "}
         {formatPriceAmount(data.projected_net_profit)}
       </Typography>

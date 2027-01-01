@@ -3,12 +3,14 @@ import type {} from "@mui/material/themeCssVarsAugmentation"
 import {
   palettes,
   type ChartPalette,
+  type ChipPalette,
   type SidebarPalette,
   type TablePalette,
 } from "./theme/palette.ts"
 
 declare module "@mui/material/styles" {
   interface Palette {
+    chip: ChipPalette
     table: TablePalette
     chart: ChartPalette
     link: string
@@ -16,6 +18,7 @@ declare module "@mui/material/styles" {
   }
 
   interface PaletteOptions {
+    chip?: ChipPalette
     table?: TablePalette
     chart?: ChartPalette
     link?: string
