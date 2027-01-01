@@ -244,7 +244,7 @@ test("facility detail path renders the schedule view", async () => {
   expect(screen.getByText("4 people")).toBeInTheDocument()
   expect(screen.getByRole("img", { name: "Capacity" })).toBeInTheDocument()
   expect(screen.getByRole("img", { name: "Slot duration" })).toBeInTheDocument()
-  expect(screen.getByText("30 min slots")).toBeInTheDocument()
+  expect(screen.getByText("30 min")).toBeInTheDocument()
 
   fireEvent.click(screen.getByRole("tab", { name: "Next 7 days" }))
   for (const weekDate of weekDates) {

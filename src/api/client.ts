@@ -25,13 +25,16 @@ export function readApiBaseUrl() {
     return value
   }
 
-  return import.meta.env.DEV ? "" : defaultApiUrl
+  return ""
 }
 
 export class ApiClient {
   readonly baseUrl: string
 
-  constructor(baseUrl: string) {
+  private readonly csrf: boolean
+
+  constructor(baseUrl: string, csrf = false) {
+    this.csrf = csrf
     this.baseUrl = baseUrl.replace(/\/$/, "")
   }
 
@@ -63,10 +66,19 @@ export class ApiClient {
       headers.set("Content-Type", "application/json")
     }
 
+    const method = options.method?.toUpperCase() ?? "GET"
+    if (this.csrf && !["GET", "HEAD", "OPTIONS"].includes(method)) {
+      const { data } = await this.get<{ csrf_token: string }>("/api/v1/auth/csrf", {
+        signal: options.signal,
+      })
+      headers.set("X-CSRFToken", data.csrf_token)
+    }
+
     let response: Response
     try {
       response = await fetch(this.buildUrl(path, options.query), {
-        method: options.method ?? "GET",
+        method,
+        credentials: "include",
         headers,
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: options.signal,
@@ -90,6 +102,13 @@ export class ApiClient {
     const payload = await readPayload(response)
 
     if (!response.ok) {
+      if (
+        this.csrf &&
+        response.status === 401 &&
+        !["/api/v1/auth/me", "/api/v1/auth/login"].includes(path)
+      ) {
+        window.dispatchEvent(new Event("club:unauthorized"))
+      }
       const problem = isProblemDetail(payload) ? payload : null
       throw new ApiError(
         problem?.detail ?? (response.statusText || "Request failed"),
@@ -135,7 +154,7 @@ export function parsePagination(header: string | null): Pagination | null {
   }
 }
 
-export const apiClient = new ApiClient(readApiBaseUrl())
+export const apiClient = new ApiClient(readApiBaseUrl(), true)
 
 function isAbortError(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError"

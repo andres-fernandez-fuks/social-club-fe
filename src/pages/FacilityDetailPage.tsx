@@ -247,7 +247,7 @@ function FacilitySummary({ facility }: { facility: Facility }) {
             sx={{ alignItems: "center", borderLeft: "1px solid rgba(255,255,255,.36)", pl: 3 }}
           >
             <ScheduleOutlinedIcon titleAccess="Slot duration" fontSize="small" />
-            <Typography>{facility.slot_minutes} min slots</Typography>
+            <Typography>{facility.slot_minutes} min</Typography>
           </Stack>
         </Stack>
       </Stack>

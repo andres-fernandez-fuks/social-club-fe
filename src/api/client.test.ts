@@ -172,3 +172,17 @@ test("aborted requests are rethrown", async () => {
   const client = new ApiClient(baseUrl)
   await expect(client.get("/healthz")).rejects.toMatchObject({ name: "AbortError" })
 })
+
+test("browser writes fetch a session-bound CSRF token first", async () => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(jsonResponse({ csrf_token: "csrf-value" }))
+    .mockResolvedValueOnce(jsonResponse({ id: 1 }))
+  vi.stubGlobal("fetch", fetchMock)
+  await new ApiClient(baseUrl, true).post("/api/v1/auth/login", {})
+  expect(requestUrl(fetchMock, 0).pathname).toBe("/api/v1/auth/csrf")
+  expect(fetchMock.mock.calls[0]?.[1].credentials).toBe("include")
+  const request = fetchMock.mock.calls[1]?.[1]
+  expect(request.credentials).toBe("include")
+  expect(request.headers.get("X-CSRFToken")).toBe("csrf-value")
+})

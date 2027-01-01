@@ -1,3 +1,4 @@
+import { AdminSession } from "./AdminSession.tsx"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 import { AdminLayout } from "../layouts/AdminLayout.tsx"
 import { FacilityDetailPage } from "../pages/FacilityDetailPage.tsx"
@@ -24,7 +25,9 @@ export function AppRoutes() {
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <AdminSession homePath={homePath}>
+        <AppRoutes />
+      </AdminSession>
     </BrowserRouter>
   )
 }

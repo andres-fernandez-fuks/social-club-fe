@@ -1,3 +1,4 @@
+import { AdminAccount } from "../components/AdminAccount.tsx"
 import { useEffect, useState, type ReactNode } from "react"
 import Collapse from "@mui/material/Collapse"
 import ExpandMore from "@mui/icons-material/ExpandMore"
@@ -104,6 +105,7 @@ export function AdminLayout() {
       <div className="admin-main">
         <header className="topbar">
           <p className="topbar-title">{current?.label ?? appName}</p>
+          <AdminAccount />
           <ColorModeToggle />
         </header>
         <main className="content">
