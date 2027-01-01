@@ -16,7 +16,17 @@ export type SidebarPalette = {
   brandBackground: string
 }
 
+export type TablePalette = {
+  background: string
+  header: string
+  headerText: string
+  stripe: string
+  hover: string
+  border: string
+}
+
 export type SchemePalette = {
+  table: TablePalette
   primary: { main: string; contrastText: string }
   secondary: { main: string; contrastText: string }
   error: { main: string }
@@ -34,6 +44,14 @@ export type SchemePalette = {
 
 export const palettes: Record<"light" | "dark", SchemePalette> = {
   light: {
+    table: {
+      background: "#ffffff",
+      header: "#eef1f6",
+      headerText: "#48556b",
+      stripe: "#f8f9fc",
+      hover: "#e9effb",
+      border: "rgba(23, 37, 61, 0.09)",
+    },
     primary: { main: "#3f51b5", contrastText: "#ffffff" },
     secondary: { main: "#5c6bc0", contrastText: "#ffffff" },
     error: { main: "#d32f2f" },
@@ -63,6 +81,14 @@ export const palettes: Record<"light" | "dark", SchemePalette> = {
     },
   },
   dark: {
+    table: {
+      background: "#323447",
+      header: "#2b2d40",
+      headerText: "#b8bed4",
+      stripe: "#37394d",
+      hover: "#404359",
+      border: "rgba(255, 255, 255, 0.06)",
+    },
     primary: { main: "#1a73e8", contrastText: "#ffffff" },
     secondary: { main: "#ea6ad6", contrastText: "#1e1e2f" },
     error: { main: "#fd5d93" },

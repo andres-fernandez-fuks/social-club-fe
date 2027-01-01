@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
@@ -21,6 +21,9 @@ import Typography from "@mui/material/Typography"
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined"
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 
+import { TablePager } from "./TablePager.tsx"
+import type { PaginationProps } from "../library/pagination.ts"
+
 export type CrudField = {
   name: string
   label: string
@@ -40,6 +43,7 @@ type CrudPageProps<T extends { id: number }> = {
   itemLabel?: string
   description: string
   rows: T[]
+  pagination: PaginationProps
   columns: CrudColumn<T>[]
   fields: CrudField[]
   loading?: boolean
@@ -56,6 +60,7 @@ export function CrudPage<T extends { id: number }>({
   itemLabel,
   description,
   rows,
+  pagination,
   columns,
   fields,
   loading = false,
@@ -122,8 +127,6 @@ export function CrudPage<T extends { id: number }>({
     }
   }
 
-  const visibleRows = useMemo(() => rows, [rows])
-
   function cellText(row: T, key: string) {
     const value = (row as Record<string, unknown>)[key]
     return typeof value === "string" || typeof value === "number" ? String(value) : ""
@@ -159,7 +162,7 @@ export function CrudPage<T extends { id: number }>({
             </TableRow>
           </TableHead>
           <TableBody>
-            {visibleRows.map((row) => (
+            {rows.map((row) => (
               <TableRow key={row.id} hover>
                 {columns.map((column) => (
                   <TableCell key={column.key}>
@@ -180,7 +183,7 @@ export function CrudPage<T extends { id: number }>({
                 </TableCell>
               </TableRow>
             ))}
-            {!loading && visibleRows.length === 0 ? (
+            {!loading && rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length + 1}>{emptyLabel}</TableCell>
               </TableRow>
@@ -192,6 +195,7 @@ export function CrudPage<T extends { id: number }>({
             ) : null}
           </TableBody>
         </Table>
+        <TablePager {...pagination} />
       </TableContainer>
 
       <Dialog open={editing !== null} onClose={closeDialog} fullWidth maxWidth="sm">

@@ -8,7 +8,7 @@ import TableBody from "@mui/material/TableBody"
 import TableCell from "@mui/material/TableCell"
 import TableContainer from "@mui/material/TableContainer"
 import TableHead from "@mui/material/TableHead"
-import TablePagination from "@mui/material/TablePagination"
+import { TablePager } from "../components/TablePager.tsx"
 import TableRow from "@mui/material/TableRow"
 import TableSortLabel from "@mui/material/TableSortLabel"
 import TextField from "@mui/material/TextField"
@@ -20,7 +20,6 @@ import { listAll } from "../api/listAll.ts"
 import { personsService } from "../api/persons.ts"
 import type { Booking, Facility, Person } from "../api/types.ts"
 import {
-  BOOKINGS_PAGE_SIZE,
   DEFAULT_BOOKING_SORT,
   bookingFiltersEqual,
   bookingListParams,
@@ -122,7 +121,7 @@ export function BookingsPage() {
           Bookings
         </Typography>
         <Typography color="text.secondary">
-          Filter any column, sort by a header, and page through 25 bookings at a time. Newest start
+          Filter any column, sort by a header, and page through 20 bookings at a time. Newest start
           times are shown first.
         </Typography>
       </div>
@@ -140,7 +139,10 @@ export function BookingsPage() {
                     <TableSortLabel
                       active={direction !== undefined}
                       direction={direction ?? "asc"}
-                      onClick={() => setSort((current) => nextBookingSort(current, column.key))}
+                      onClick={() => {
+                        setPage(1)
+                        setSort((current) => nextBookingSort(current, column.key))
+                      }}
                     >
                       {column.label}
                     </TableSortLabel>
@@ -284,15 +286,7 @@ export function BookingsPage() {
             ) : null}
           </TableBody>
         </Table>
-        <TablePagination
-          component="div"
-          count={data.pagination?.total ?? 0}
-          page={Math.max(0, page - 1)}
-          onPageChange={(_event, nextPage) => setPage(nextPage + 1)}
-          rowsPerPage={BOOKINGS_PAGE_SIZE}
-          rowsPerPageOptions={[BOOKINGS_PAGE_SIZE]}
-          labelRowsPerPage=""
-        />
+        <TablePager page={page} count={data.pagination?.total ?? 0} setPage={setPage} />
       </TableContainer>
     </Stack>
   )
@@ -300,9 +294,8 @@ export function BookingsPage() {
 
 function BookingInstant({ value }: { value: string }) {
   return (
-    <span className="booking-instant">
-      <span>{formatBookingDate(value)}</span>
-      <span>{formatBookingTime(value)}</span>
-    </span>
+    <time className="booking-instant" dateTime={value}>
+      {formatBookingDate(value)} - {formatBookingTime(value)}
+    </time>
   )
 }

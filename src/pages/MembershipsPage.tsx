@@ -2,7 +2,7 @@ import { useCallback } from "react"
 import { listAll } from "../api/listAll.ts"
 import { membershipsService } from "../api/memberships.ts"
 import { personsService } from "../api/persons.ts"
-import type { Membership, MembershipCategory, MembershipStatus, Person } from "../api/types.ts"
+import type { MembershipCategory, MembershipStatus } from "../api/types.ts"
 import {
   membershipCategoryOptions,
   membershipStatusOptions,
@@ -13,48 +13,26 @@ import { CrudPage } from "../components/CrudPage.tsx"
 import { MembershipCategoryChip } from "../components/MembershipCategoryChip.tsx"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
-type MembershipRow = Membership & { person: string }
-
-type MembershipsData = {
-  rows: MembershipRow[]
-  persons: Person[]
-}
-
-const emptyMemberships: MembershipsData = { rows: [], persons: [] }
+import { useServerPage } from "../library/pagination.ts"
 
 export function MembershipsPage() {
-  const loadMemberships = useCallback(async (signal: AbortSignal) => {
-    const [memberships, persons] = await Promise.all([
-      listAll(membershipsService.list, signal),
-      listAll(personsService.list, signal),
-    ])
-
-    return {
-      persons,
-      rows: memberships.map((membership) => {
-        const person = persons.find((candidate) => candidate.id === membership.person_id)
-        return {
-          ...membership,
-          person: person ? personName(person) : `Person ${membership.person_id}`,
-        }
-      }),
-    }
-  }, [])
-  const { data, loading, error, reload } = useAsyncLoad(
-    loadMemberships,
-    emptyMemberships,
-    "Could not load memberships",
+  const { rows, loading, error, reload, afterDelete, pagination } = useServerPage(
+    membershipsService.list,
+    "Could not load members",
   )
-
+  const loadPeople = useCallback((signal: AbortSignal) => listAll(personsService.list, signal), [])
+  const people = useAsyncLoad(loadPeople, [], "Could not load persons")
+  const names = new Map(people.data.map((person) => [person.id, personName(person)]))
   return (
     <CrudPage
-      title="Memberships"
-      itemLabel="membership"
-      description="Club memberships, including category, status, and dates."
-      rows={data.rows}
-      loading={loading}
-      error={error}
-      emptyLabel="No memberships yet."
+      title="Members"
+      itemLabel="member"
+      description="View club members, their categories, status, and membership dates."
+      pagination={pagination}
+      rows={rows.map((m) => ({ ...m, person: names.get(m.person_id) ?? "Person " + m.person_id }))}
+      loading={loading || people.loading}
+      error={error ?? people.error}
+      emptyLabel="No members yet."
       columns={[
         { key: "membership_number", label: "Number" },
         { key: "person", label: "Person" },
@@ -79,7 +57,7 @@ export function MembershipsPage() {
           label: "Person",
           type: "select",
           required: true,
-          options: data.persons.map((person) => ({
+          options: people.data.map((person) => ({
             value: String(person.id),
             label: personName(person),
           })),
@@ -103,7 +81,7 @@ export function MembershipsPage() {
         { name: "ended_on", label: "Ended on", type: "date" },
       ]}
       toForm={(row) => ({
-        person_id: row ? String(row.person_id) : data.persons[0] ? String(data.persons[0].id) : "",
+        person_id: row ? String(row.person_id) : people.data[0] ? String(people.data[0].id) : "",
         membership_number: row?.membership_number ?? "",
         category: row?.category ?? "active",
         status: row?.status ?? "pending",
@@ -131,7 +109,7 @@ export function MembershipsPage() {
       }}
       onDelete={async (row) => {
         await membershipsService.delete(row.id)
-        reload()
+        afterDelete()
       }}
     />
   )

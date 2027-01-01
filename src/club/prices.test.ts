@@ -25,7 +25,9 @@ function price(overrides: Partial<FacilityPrice> = {}): FacilityPrice {
 }
 
 test("formats catalog amounts with two decimals", () => {
-  expect(formatPriceAmount("8500.00")).toBe("8,500.00")
+  expect(formatPriceAmount("8500.00")).toBe("$ 8,500.00")
+  expect(formatPriceAmount(0)).toBe("$ 0.00")
+  expect(formatPriceAmount(-42)).toBe("-$ 42.00")
 })
 
 test("converts a club datetime-local value to an Argentina timestamp", () => {

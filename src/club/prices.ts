@@ -2,11 +2,22 @@ import type { FacilityPrice, FacilityType, MembershipCategory } from "../api/typ
 import { facilityTypeOptions } from "./options.ts"
 import { CLUB_TIME_ZONE, CLUB_UTC_OFFSET, clubToday, formatClubTime } from "./schedule.ts"
 
-export function formatPriceAmount(amount: string) {
-  return Number(amount).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+const amountFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+const compactFormat = new Intl.NumberFormat("en-US", { notation: "compact" })
+
+function formatMoney(value: number, formatter: Intl.NumberFormat) {
+  return (value < 0 ? "-$ " : "$ ") + formatter.format(Math.abs(value))
+}
+
+export function formatPriceAmount(amount: string | number | null) {
+  return amount === null ? "" : formatMoney(Number(amount), amountFormat)
+}
+
+export function formatPriceTick(value: number) {
+  return formatMoney(value, compactFormat)
 }
 
 export function formatPriceInstant(value: string) {

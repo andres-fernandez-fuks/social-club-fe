@@ -6,10 +6,10 @@ import {
   nextBookingSort,
 } from "./bookings.ts"
 
-test("booking list params default to newest start times and 25 rows", () => {
+test("booking list params default to newest start times and 20 rows", () => {
   expect(bookingListParams(1, emptyBookingFilters, "-start_at")).toEqual({
     page: 1,
-    page_size: 25,
+    page_size: 20,
     sort: "-start_at",
   })
 })
@@ -31,7 +31,7 @@ test("booking list params send column filters with the backend lookup names", ()
     ),
   ).toEqual({
     page: 2,
-    page_size: 25,
+    page_size: 20,
     sort: "price",
     id: 11,
     person_id: 5,

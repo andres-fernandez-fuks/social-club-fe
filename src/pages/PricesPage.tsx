@@ -33,10 +33,13 @@ import {
   clubDateTimeLocalValue,
   currentFacilityPrice,
   formatPriceAmount,
+  formatPriceTick,
   formatPriceChartTick,
   formatPriceInstant,
   pricesForCategory,
 } from "../club/prices.ts"
+import { TablePager } from "../components/TablePager.tsx"
+import { useTablePage } from "../library/pagination.ts"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 type CategoryFilter = MembershipCategory | "all"
@@ -150,7 +153,7 @@ export function PricesPage() {
       >
         <Box>
           <Typography variant="h4" component="h1">
-            Prices
+            Pricing
           </Typography>
           <Typography color="text.secondary">
             Current booking prices by facility type and membership category. Updating a price starts
@@ -350,6 +353,7 @@ function CategoryPrices({
   loading: boolean
   onUpdate: (facilityType: FacilityType, category: MembershipCategory) => void
 }) {
+  const page = useTablePage(history, category)
   const categoryLabel = optionLabel(membershipCategoryOptions, category)
 
   return (
@@ -405,9 +409,10 @@ function CategoryPrices({
                 valueFormatter: (value: number) => formatPriceChartTick(new Date(value)),
               },
             ]}
-            yAxis={[{ label: "Price" }]}
+            yAxis={[{ label: "Price", valueFormatter: formatPriceTick, width: 92 }]}
             series={chart.series.map((series) => ({
               data: series.values,
+              valueFormatter: formatPriceAmount,
               label: series.label,
               curve: "stepAfter",
               showMark: false,
@@ -429,7 +434,7 @@ function CategoryPrices({
             </TableRow>
           </TableHead>
           <TableBody>
-            {history.map((price) => (
+            {page.rows.map((price) => (
               <TableRow key={price.id} hover>
                 <TableCell>{optionLabel(facilityTypeOptions, price.facility_type)}</TableCell>
                 <TableCell>{formatPriceAmount(price.amount)}</TableCell>
@@ -446,6 +451,7 @@ function CategoryPrices({
             ) : null}
           </TableBody>
         </Table>
+        <TablePager {...page.pagination} />
       </TableContainer>
     </Stack>
   )

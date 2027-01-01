@@ -97,14 +97,14 @@ export function DashboardPage() {
 
       <Box className="dashboard-stats">
         <StatCard label="Persons" value={data.persons.length} />
-        <StatCard label="Active memberships" value={activeMemberships} />
-        <StatCard label="Pending memberships" value={pendingMemberships} />
+        <StatCard label="Active members" value={activeMemberships} />
+        <StatCard label="Pending members" value={pendingMemberships} />
         <StatCard label="Available facilities" value={availableFacilities} />
       </Box>
 
       <Box className="dashboard-charts">
         <Paper className="dashboard-chart">
-          <Typography variant="h6">Memberships by category</Typography>
+          <Typography variant="h6">Members by category</Typography>
           <BarChart
             height={220}
             xAxis={[
@@ -115,13 +115,13 @@ export function DashboardPage() {
               },
             ]}
             colors={[chartColors[0]]}
-            series={[{ data: membershipsByCategory.values, label: "Memberships" }]}
+            series={[{ data: membershipsByCategory.values, label: "Members" }]}
           />
         </Paper>
         <Paper className="dashboard-chart">
-          <Typography variant="h6">Memberships by status</Typography>
+          <Typography variant="h6">Members by status</Typography>
           {data.memberships.length === 0 ? (
-            <p className="dashboard-empty">No memberships yet.</p>
+            <p className="dashboard-empty">No members yet.</p>
           ) : (
             <PieChart
               height={220}
@@ -154,7 +154,7 @@ export function DashboardPage() {
           />
         </Paper>
         <Paper className="dashboard-chart">
-          <Typography variant="h6">Memberships started</Typography>
+          <Typography variant="h6">Members by start date</Typography>
           <LineChart
             height={220}
             xAxis={[{ data: membershipsByDay.labels, scaleType: "point" }]}

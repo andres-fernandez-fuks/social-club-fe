@@ -52,25 +52,6 @@
   justify-content: center;
 }
 
-.bookings .MuiTablePagination-root {
-  display: flex;
-  justify-content: center;
-}
-
-.bookings .MuiTablePagination-toolbar {
-  justify-content: center;
-  padding-left: 0;
-}
-
-.bookings .MuiTablePagination-selectLabel,
-.bookings .MuiTablePagination-select,
-.bookings .MuiTablePagination-input {
-  display: none;
-}
-
 .booking-instant {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  white-space: nowrap;
 }

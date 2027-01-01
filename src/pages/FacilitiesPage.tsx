@@ -1,42 +1,44 @@
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import IconButton from "@mui/material/IconButton"
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined"
 import { Link as RouterLink } from "react-router"
 import { facilitiesService } from "../api/facilities.ts"
 import { listAll } from "../api/listAll.ts"
-import type { Facility, FacilityStatus, FacilityType } from "../api/types.ts"
+import type { FacilityStatus, FacilityType } from "../api/types.ts"
 import { facilityStatusOptions, facilityTypeOptions, optionLabel } from "../club/options.ts"
 import { CrudPage } from "../components/CrudPage.tsx"
 import { FacilityStatusChip } from "../components/FacilityStatusChip.tsx"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
-type FacilityRow = Facility & { parent: string }
+import { useServerPage } from "../library/pagination.ts"
 
 export function FacilitiesPage() {
-  const loadFacilities = useCallback(async (signal: AbortSignal) => {
-    const facilities = await listAll(facilitiesService.list, signal)
-    return facilities.map((facility) => ({
-      ...facility,
-      parent:
-        facilities.find((candidate) => candidate.id === facility.parent_id)?.name ??
-        (facility.parent_id ? `Facility ${facility.parent_id}` : "—"),
-    }))
-  }, [])
-  const {
-    data: rows,
-    loading,
-    error,
-    reload,
-  } = useAsyncLoad(loadFacilities, [] as FacilityRow[], "Could not load facilities")
-
+  const { rows, loading, error, reload, afterDelete, pagination } = useServerPage(
+    facilitiesService.list,
+    "Could not load facilities",
+  )
+  const [editing, setEditing] = useState(false)
+  const needsParents =
+    pagination.count > rows.length &&
+    (editing ||
+      rows.some(
+        (row) => row.parent_id !== null && !rows.some((other) => other.id === row.parent_id),
+      ))
+  const loadParents = useCallback(
+    async (signal: AbortSignal) => (needsParents ? listAll(facilitiesService.list, signal) : []),
+    [needsParents],
+  )
+  const parents = useAsyncLoad(loadParents, [], "Could not load parent facilities")
+  const options = needsParents ? parents.data : rows
   return (
     <CrudPage
       title="Facilities"
       itemLabel="facility"
       description="Courts, pitches, pools, and social spaces. A parent facility is the larger shared space."
+      pagination={pagination}
       rows={rows}
       loading={loading}
-      error={error}
+      error={error ?? parents.error}
       emptyLabel="No facilities yet."
       columns={[
         { key: "name", label: "Name" },
@@ -52,7 +54,13 @@ export function FacilitiesPage() {
         },
         { key: "capacity", label: "Capacity" },
         { key: "slot_minutes", label: "Slot (min)" },
-        { key: "parent", label: "Parent" },
+        {
+          key: "parent",
+          label: "Parent",
+          render: (row) =>
+            options.find((f) => f.id === row.parent_id)?.name ??
+            (row.parent_id ? "Facility " + row.parent_id : "—"),
+        },
       ]}
       fields={[
         { name: "name", label: "Name", required: true },
@@ -76,20 +84,23 @@ export function FacilitiesPage() {
           name: "parent_id",
           label: "Parent facility",
           type: "select",
-          options: rows.map((facility) => ({
+          options: options.map((facility) => ({
             value: String(facility.id),
             label: facility.name,
           })),
         },
       ]}
-      toForm={(row) => ({
-        name: row?.name ?? "",
-        facility_type: row?.facility_type ?? "tennis",
-        status: row?.status ?? "available",
-        capacity: row ? String(row.capacity) : "4",
-        slot_minutes: row ? String(row.slot_minutes) : "60",
-        parent_id: row?.parent_id ? String(row.parent_id) : "",
-      })}
+      toForm={(row) => {
+        setEditing(true)
+        return {
+          name: row?.name ?? "",
+          facility_type: row?.facility_type ?? "tennis",
+          status: row?.status ?? "available",
+          capacity: row ? String(row.capacity) : "4",
+          slot_minutes: row ? String(row.slot_minutes) : "60",
+          parent_id: row?.parent_id ? String(row.parent_id) : "",
+        }
+      }}
       onSave={async (values, row) => {
         const payload = {
           name: values.name.trim(),
@@ -111,10 +122,12 @@ export function FacilitiesPage() {
           await facilitiesService.create(payload)
         }
         reload()
+        if (needsParents) parents.reload()
       }}
       onDelete={async (row) => {
         await facilitiesService.delete(row.id)
-        reload()
+        afterDelete()
+        if (needsParents) parents.reload()
       }}
       extraActions={(row) => (
         <IconButton

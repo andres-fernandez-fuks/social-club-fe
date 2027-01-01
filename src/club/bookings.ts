@@ -1,7 +1,7 @@
 import type { BookingListParams, BookingStatus } from "../api/types.ts"
 import { clubDayBounds } from "./schedule.ts"
 
-export const BOOKINGS_PAGE_SIZE = 25
+import { PAGE_SIZE } from "../library/pagination.ts"
 export const DEFAULT_BOOKING_SORT = "-start_at"
 
 export type BookingSortField =
@@ -52,7 +52,7 @@ export function bookingListParams(
 ): BookingListParams {
   const params: BookingListParams = {
     page,
-    page_size: BOOKINGS_PAGE_SIZE,
+    page_size: PAGE_SIZE,
     sort,
   }
 

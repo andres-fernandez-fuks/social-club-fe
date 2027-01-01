@@ -1,26 +1,21 @@
-import { useCallback } from "react"
-import { listAll } from "../api/listAll.ts"
+import { useServerPage } from "../library/pagination.ts"
 import { personsService } from "../api/persons.ts"
 import type { DocumentType } from "../api/types.ts"
 import { documentTypeOptions, optionLabel } from "../club/options.ts"
 import { CrudPage } from "../components/CrudPage.tsx"
-import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 export function PersonsPage() {
-  const loadPersons = useCallback((signal: AbortSignal) => listAll(personsService.list, signal), [])
-  const {
-    data: rows,
-    loading,
-    error,
-    reload,
-  } = useAsyncLoad(loadPersons, [], "Could not load persons")
-
+  const { rows, loading, error, reload, afterDelete, pagination } = useServerPage(
+    personsService.list,
+    "Could not load persons",
+  )
   return (
     <CrudPage
       title="Persons"
       itemLabel="person"
       description="People registered with the club, including members and applicants."
       rows={rows}
+      pagination={pagination}
       loading={loading}
       error={error}
       emptyLabel="No persons yet."
@@ -80,7 +75,7 @@ export function PersonsPage() {
       }}
       onDelete={async (row) => {
         await personsService.delete(row.id)
-        reload()
+        afterDelete()
       }}
     />
   )

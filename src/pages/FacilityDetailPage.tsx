@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement, type ReactNode } from "react"
+import { useCallback, useState } from "react"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
@@ -16,7 +16,7 @@ import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined"
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined"
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"
+import ArrowBack from "@mui/icons-material/ArrowBack"
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined"
 import { Link as RouterLink, useParams } from "react-router"
 import { bookingsService } from "../api/bookings.ts"
@@ -38,6 +38,8 @@ import {
 } from "../club/schedule.ts"
 import { FacilityStatusChip } from "../components/FacilityStatusChip.tsx"
 import { SoftChip, type SoftChipTone } from "../components/SoftChip.tsx"
+import { TablePager } from "../components/TablePager.tsx"
+import { useTablePage } from "../library/pagination.ts"
 import { useAsyncLoad } from "../library/useAsyncLoad.ts"
 
 const slotTone: Record<SlotStatus, SoftChipTone> = {
@@ -120,18 +122,14 @@ export function FacilityDetailPage() {
 
   return (
     <Stack spacing={2}>
-      <Box>
-        <Button component={RouterLink} to="/admin/facilities" sx={{ mb: 1, px: 0 }}>
-          Back to facilities
-        </Button>
-        <Typography variant="h4" component="h1">
-          {data?.facility.name ?? "Facility"}
-        </Typography>
-        <Typography color="text.secondary">
-          {formatClubDate(date)}
-          {data ? ` · ${data.facility.slot_minutes} min slots` : ""}
-        </Typography>
-      </Box>
+      <Button
+        component={RouterLink}
+        to="/admin/facilities"
+        startIcon={<ArrowBack />}
+        sx={{ alignSelf: "flex-start", textTransform: "none", px: 0 }}
+      >
+        Back to facilities
+      </Button>
 
       {error ? <Alert severity="error">{error}</Alert> : null}
       {loading ? <Typography>Loading…</Typography> : null}
@@ -141,17 +139,25 @@ export function FacilityDetailPage() {
           <FacilitySummary facility={data.facility} />
 
           <Stack spacing={1.5}>
-            <Typography variant="h5" component="h2">
-              Schedule
-            </Typography>
-            <Tabs
-              value={view}
-              onChange={(_event, nextView: ScheduleView) => setView(nextView)}
-              aria-label="Schedule view"
-            >
-              <Tab value="today" label="Today" />
-              <Tab value="week" label="This week" />
-            </Tabs>
+            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+              <Box>
+                <Typography variant="h5" component="h2">
+                  Schedule
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatClubDate(date)}
+                  {view === "week" && " – " + formatClubDate(data.days[data.days.length - 1].date)}
+                </Typography>
+              </Box>
+              <Tabs
+                value={view}
+                onChange={(_event, nextView: ScheduleView) => setView(nextView)}
+                aria-label="Schedule view"
+              >
+                <Tab value="today" label="Today" />
+                <Tab value="week" label="Next 7 days" />
+              </Tabs>
+            </Stack>
             {view === "today" ? (
               <DaySchedule slots={data.days[0]?.slots ?? []} />
             ) : (
@@ -164,87 +170,93 @@ export function FacilityDetailPage() {
   )
 }
 
-const summaryInset = 3
-const summaryIconSize = 24
-
 function FacilitySummary({ facility }: { facility: Facility }) {
   const photo = facilityTypePhotos[facility.facility_type]
-
   return (
-    <Box sx={{ display: "flex", justifyContent: "center" }}>
-      <Paper
+    <Paper
+      component="section"
+      aria-labelledby="facility-name"
+      sx={{ position: "relative", overflow: "hidden", borderRadius: 2 }}
+    >
+      <Box
+        component="img"
+        src={photo.src}
+        alt={photo.alt}
         sx={{
-          overflow: "hidden",
-          width: "75%",
-          display: "flex",
-          flexDirection: "column",
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 55%",
+        }}
+      />
+      <Stack
+        data-mui-color-scheme="dark"
+        sx={{
+          position: "relative",
+          minHeight: 232,
+          boxSizing: "border-box",
+          justifyContent: "space-between",
+          px: 4,
+          py: 3.5,
+          color: "#fff",
+          background:
+            "linear-gradient(180deg, rgba(9,14,30,.88), rgba(9,14,30,.58) 30%, rgba(9,14,30,.12) 54%, rgba(9,14,30,.88))",
         }}
       >
-        <Stack direction="row" sx={{ alignItems: "stretch", height: 280 }}>
-          <Box sx={{ width: "75%", p: summaryInset, minHeight: 0 }}>
-            <Box
-              component="img"
-              src={photo.src}
-              alt={photo.alt}
-              sx={{
-                display: "block",
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: 1,
-              }}
-            />
-          </Box>
-          <Box
-            sx={{
-              width: "25%",
-              display: "grid",
-              gridTemplateColumns: "auto auto",
-              justifyContent: "center",
-              alignContent: "center",
-              alignItems: "center",
-              columnGap: 2,
-              rowGap: 2.1875,
-              px: summaryInset,
-              py: 2,
-              minHeight: 0,
-            }}
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: "flex-start", justifyContent: "space-between" }}
+        >
+          <Typography
+            variant="h3"
+            component="h1"
+            id="facility-name"
+            sx={{ fontWeight: 600, letterSpacing: "-0.03em", overflowWrap: "anywhere" }}
           >
-            <DetailItem
-              label="Type"
-              icon={<CategoryOutlinedIcon titleAccess="Type" sx={{ fontSize: summaryIconSize }} />}
-              value={optionLabel(facilityTypeOptions, facility.facility_type)}
-            />
-            <DetailItem
-              label="Status"
-              icon={<InfoOutlinedIcon titleAccess="Status" sx={{ fontSize: summaryIconSize }} />}
-              value={<FacilityStatusChip status={facility.status} />}
-            />
-            <DetailItem
-              label="Capacity"
-              icon={
-                <GroupsOutlinedIcon titleAccess="Capacity" sx={{ fontSize: summaryIconSize }} />
-              }
-              value={String(facility.capacity)}
-            />
-            <DetailItem
-              label="Slot minutes"
-              icon={
-                <ScheduleOutlinedIcon
-                  titleAccess="Slot minutes"
-                  sx={{ fontSize: summaryIconSize }}
-                />
-              }
-              value={String(facility.slot_minutes)}
-            />
-          </Box>
+            {facility.name}
+          </Typography>
+          <FacilityStatusChip status={facility.status} size="medium" />
         </Stack>
-      </Paper>
-    </Box>
+        <Stack
+          direction="row"
+          spacing={3}
+          sx={{ mt: 2, alignSelf: "flex-end", alignItems: "center" }}
+        >
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <CategoryOutlinedIcon titleAccess="Type" fontSize="small" />
+            <Typography variant="overline" sx={{ fontWeight: 700, letterSpacing: "0.16em" }}>
+              {optionLabel(facilityTypeOptions, facility.facility_type)}
+            </Typography>
+          </Stack>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", borderLeft: "1px solid rgba(255,255,255,.36)", pl: 3 }}
+          >
+            <GroupsOutlinedIcon titleAccess="Capacity" fontSize="small" />
+            <Typography>
+              {facility.capacity} {facility.capacity === 1 ? "person" : "people"}
+            </Typography>
+          </Stack>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", borderLeft: "1px solid rgba(255,255,255,.36)", pl: 3 }}
+          >
+            <ScheduleOutlinedIcon titleAccess="Slot duration" fontSize="small" />
+            <Typography>{facility.slot_minutes} min slots</Typography>
+          </Stack>
+        </Stack>
+      </Stack>
+    </Paper>
   )
 }
 
 function DaySchedule({ slots }: { slots: FacilitySlot[] }) {
+  const page = useTablePage(slots, slots[0]?.startAt.toISOString())
   return (
     <TableContainer component={Paper}>
       <Table>
@@ -256,7 +268,7 @@ function DaySchedule({ slots }: { slots: FacilitySlot[] }) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {slots.map((slot) => (
+          {page.rows.map((slot) => (
             <TableRow key={slot.startAt.toISOString()}>
               <TableCell>
                 {formatClubTime(slot.startAt)}–{formatClubTime(slot.endAt)}
@@ -269,12 +281,13 @@ function DaySchedule({ slots }: { slots: FacilitySlot[] }) {
           ))}
         </TableBody>
       </Table>
+      <TablePager {...page.pagination} />
     </TableContainer>
   )
 }
 
 function WeekSchedule({ days, today }: { days: FacilityDaySchedule[]; today: string }) {
-  const timeSlots = days[0]?.slots ?? []
+  const page = useTablePage(days[0]?.slots ?? [], days[0]?.date)
 
   return (
     <TableContainer component={Paper}>
@@ -297,13 +310,13 @@ function WeekSchedule({ days, today }: { days: FacilityDaySchedule[]; today: str
           </TableRow>
         </TableHead>
         <TableBody>
-          {timeSlots.map((slot, slotIndex) => (
+          {page.rows.map((slot, slotIndex) => (
             <TableRow key={slot.startAt.toISOString()}>
               <TableCell sx={{ minWidth: 132, py: 1.75 }}>
                 {formatClubTime(slot.startAt)}–{formatClubTime(slot.endAt)}
               </TableCell>
               {days.map((day) => {
-                const daySlot = day.slots[slotIndex]
+                const daySlot = day.slots[page.offset + slotIndex]
                 return (
                   <TableCell key={day.date} sx={{ minWidth: 148, py: 1.75 }}>
                     {daySlot ? <WeekSlotChip slot={daySlot} /> : "—"}
@@ -314,6 +327,7 @@ function WeekSchedule({ days, today }: { days: FacilityDaySchedule[]; today: str
           ))}
         </TableBody>
       </Table>
+      <TablePager {...page.pagination} />
     </TableContainer>
   )
 }
@@ -331,27 +345,5 @@ function WeekSlotChip({ slot }: { slot: FacilitySlot }) {
         {chip}
       </Box>
     </Tooltip>
-  )
-}
-
-function DetailItem({
-  label,
-  icon,
-  value,
-}: {
-  label: string
-  icon: ReactElement
-  value: ReactNode
-}) {
-  return (
-    <>
-      <Box
-        sx={{ display: "flex", justifyContent: "center", color: "text.secondary" }}
-        title={label}
-      >
-        {icon}
-      </Box>
-      {typeof value === "string" ? <Typography>{value}</Typography> : value}
-    </>
   )
 }
